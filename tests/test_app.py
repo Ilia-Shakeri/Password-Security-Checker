@@ -35,12 +35,10 @@ class DesktopTests(unittest.TestCase):
         self.addCleanup(self.app.close)
         self.app.show()
         self.app.activateWindow()
-        self.app.input_area.setFocus()
         self.application.processEvents()
-
-    def wait_for_keyboard_focus(self):
-        self.app.activateWindow()
-        self.assertTrue(QTest.qWaitForWindowActive(self.app, 3000), "The test window did not get keyboard focus.")
+        if sys.platform == "darwin":
+            # Hosted macOS can deny foreground activation. Set Qt's focus for synthetic events.
+            self.application.setActiveWindow(self.app)
         self.app.input_area.setFocus()
 
     def wait_for_check(self):
@@ -73,7 +71,6 @@ class DesktopTests(unittest.TestCase):
         self.assertIn("72", self.app.advice.text())
 
     def test_escape_remasks_the_entry_and_accessibility_value(self):
-        self.wait_for_keyboard_focus()
         self.app.input_area.setText(SAMPLE)
         self.app.show_password.click()
         interface = QAccessible.queryAccessibleInterface(self.app.input_area)
@@ -89,7 +86,6 @@ class DesktopTests(unittest.TestCase):
         self.assertEqual(self.app.input_area.text(), SAMPLE)
 
     def test_eye_is_an_icon_only_keyboard_toggle_inside_the_password_row(self):
-        self.wait_for_keyboard_focus()
         self.app.input_area.setText(SAMPLE)
         eye = self.app.show_password
         interface = QAccessible.queryAccessibleInterface(eye)
