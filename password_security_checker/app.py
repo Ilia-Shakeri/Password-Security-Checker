@@ -20,7 +20,6 @@ from PySide6.QtGui import (
 )
 from PySide6.QtWidgets import (
     QApplication,
-    QCheckBox,
     QFrame,
     QGroupBox,
     QHBoxLayout,
@@ -30,6 +29,7 @@ from PySide6.QtWidgets import (
     QPushButton,
     QScrollArea,
     QStackedLayout,
+    QToolButton,
     QVBoxLayout,
     QWidget,
 )
@@ -177,7 +177,7 @@ class PasswordSecurityChecker(QWidget):
         form.addLayout(header)
         form.addSpacing(5)
 
-        self.input_area = PasswordInput()
+        self.input_area = PasswordInput(objectName="passwordEdit")
         self.input_area.setAccessibleName("Password")
         self.input_area.setEchoMode(QLineEdit.EchoMode.Password)
         self.input_area.setAcceptDrops(False)
@@ -191,6 +191,10 @@ class PasswordSecurityChecker(QWidget):
         field = QVBoxLayout()
         field.setSpacing(5)
         field.addWidget(input_label)
+        input_row = QFrame(objectName="passwordField")
+        row = QHBoxLayout(input_row)
+        row.setContentsMargins(2, 2, 2, 2)
+        row.setSpacing(2)
         self._field_pages = QStackedLayout()
         self._field_pages.addWidget(self.input_area)
         self._preview = None
@@ -209,15 +213,23 @@ class PasswordSecurityChecker(QWidget):
                 self.input_area.sizeHint().height() + preview_area.horizontalScrollBar().sizeHint().height()
             )
             self._field_pages.addWidget(preview_area)
-        field.addLayout(self._field_pages)
-        form.addLayout(field)
-
-        self.show_password = QCheckBox("Show password")
-        self.show_password.setIcon(action_icon("show", self.theme.ink, self.theme.disabled))
-        self.show_password.setIconSize(QSize(16, 16))
+        row.addLayout(self._field_pages, stretch=1)
+        self.show_password = QToolButton(objectName="passwordVisibility")
+        self.show_password.setCheckable(True)
+        self.show_password.setAccessibleName("Show password")
+        self.show_password.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonIconOnly)
+        self.show_password.setIconSize(QSize(20, 20))
+        self.show_password.setFixedSize(QSize(38, 36))
         self.show_password.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        self._visibility_icons = {
+            visible: action_icon(icon, self.theme.ink, self.theme.disabled)
+            for visible, icon in ((False, "show"), (True, "hide"))
+        }
         self.show_password.toggled.connect(self.toggle_password)
-        form.addWidget(self.show_password)
+        self.toggle_password(False)
+        row.addWidget(self.show_password)
+        field.addWidget(input_row)
+        form.addLayout(field)
         QShortcut(QKeySequence(Qt.Key.Key_Escape), self, activated=self.hide_password)
 
         actions = QHBoxLayout()
@@ -286,6 +298,8 @@ class PasswordSecurityChecker(QWidget):
             self._preview.setText(self.input_area.text())
 
     def toggle_password(self, show):
+        self.show_password.setIcon(self._visibility_icons[show])
+        self.show_password.setToolTip("Hide password" if show else "Show password")
         if self._preview is None:
             self.input_area.setEchoMode(QLineEdit.EchoMode.Normal if show else QLineEdit.EchoMode.Password)
             return

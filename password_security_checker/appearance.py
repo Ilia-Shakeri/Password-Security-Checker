@@ -28,7 +28,7 @@ class Theme:
     def stylesheet(self):
         return f"""
             QWidget#checker {{ background: {self.background}; }}
-            QLabel, QCheckBox {{ color: {self.ink}; }}
+            QLabel {{ color: {self.ink}; }}
             QLabel#subtitle, QLabel#advice {{ color: {self.muted}; }}
             QLabel#headline {{ font-size: 23px; font-weight: 700; }}
             QLabel#fieldLabel, QLabel#result {{ font-weight: 700; }}
@@ -42,13 +42,21 @@ class Theme:
                 subcontrol-origin: margin; left: 12px; padding: 0 5px;
                 background: {self.background};
             }}
-            QLineEdit {{
-                background: {self.surface}; color: {self.ink};
+            QFrame#passwordField {{
+                background: {self.surface};
                 border: 2px solid {self.border}; border-radius: 9px;
-                padding: 0 10px; min-height: 38px; font-size: 15px;
+            }}
+            QLineEdit#passwordEdit {{
+                background: transparent; color: {self.ink};
+                border: 2px solid transparent; border-radius: 6px;
+                padding: 0 6px; min-height: 32px; font-size: 15px;
                 selection-background-color: {self.accent}; selection-color: {self.on_accent};
             }}
-            QCheckBox {{ spacing: 7px; }}
+            QToolButton#passwordVisibility {{
+                background: transparent; border: 2px solid transparent; border-radius: 6px;
+            }}
+            QToolButton#passwordVisibility:hover, QToolButton#passwordVisibility:pressed,
+            QToolButton#passwordVisibility:checked {{ background: {self.hover}; }}
             QPushButton {{
                 background: {self.surface}; color: {self.ink}; min-height: 35px;
                 border: 2px solid {self.border}; border-radius: 9px;
@@ -61,7 +69,7 @@ class Theme:
             QPushButton#checkButton:hover, QPushButton#checkButton:pressed {{
                 background: {self.accent_hover}; border-color: {self.accent_hover};
             }}
-            QPushButton:focus, QLineEdit:focus {{
+            QPushButton:focus, QLineEdit#passwordEdit:focus, QToolButton#passwordVisibility:focus {{
                 border-color: {self.focus};
             }}
             QPushButton#checkButton:focus {{ border-color: {self.on_accent}; }}
@@ -116,12 +124,23 @@ def action_icon(action, color, disabled):
                     _stroke(painter, ((4, 5.5), (4.8, 15.5), (13.2, 15.5), (14, 5.5)))
                     _stroke(painter, ((2.6, 5.4), (15.4, 5.4)))
                     _stroke(painter, ((6.9, 5.4), (6.9, 2.8), (11.1, 2.8), (11.1, 5.4)))
-                elif action == "show":
-                    path = QPainterPath(QPointF(1.5, 9))
-                    path.quadTo(9, 0.5, 16.5, 9)
-                    path.quadTo(9, 17.5, 1.5, 9)
-                    painter.drawPath(path)
+                elif action in {"show", "hide"}:
+                    eye = QPainterPath(QPointF(1.5, 9))
+                    eye.quadTo(9, 0.5, 16.5, 9)
+                    eye.quadTo(9, 17.5, 1.5, 9)
+                    if action == "hide":
+                        gap = QPainterPath()
+                        gap.addPolygon([
+                            QPointF(0, 3.1), QPointF(3.1, 0), QPointF(18, 14.9), QPointF(14.9, 18)
+                        ])
+                        outline = QPainterPath()
+                        outline.addRect(QRectF(0, 0, 18, 18))
+                        painter.setClipPath(outline.subtracted(gap))
+                    painter.drawPath(eye)
                     painter.drawEllipse(QRectF(7, 7, 4, 4))
+                    if action == "hide":
+                        painter.setClipping(False)
+                        _stroke(painter, ((2.6, 2.6), (15.4, 15.4)))
             icon.addPixmap(image, mode)
     return icon
 
