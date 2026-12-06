@@ -1,0 +1,34 @@
+# Upgrade roadmap
+
+Each step runs its checks, updates this log and the user docs, then gets its own commit and push. Compare the remote branch with the local commit before starting the next step.
+
+| Step | Work | Pass when |
+| --- | --- | --- |
+| 0. Baseline | Read all tracked files and exercise the old Tkinter app. | The app starts, the main defects are reproduced, and this roadmap is linked from the README. |
+| 1. Password logic | Use a local pattern-based estimator and the operating system's secure random source. Keep both separate from Tkinter. | Tests cover common passwords, repeats, sequences, Unicode, spaces, input limits, and generated characters. Both entry points start and show a result. |
+| 2. Desktop flow | Fix result state, keyboard use, masking, and clipboard actions. Keep the original launcher. | Real Tk tests cover check, edit, suggest, show, hide, copy, paste, and clipboard errors. |
+| 3. Test gates and docs | Add Windows, macOS, and Linux checks. Verify setup from a clean checkout and update the README. | Core tests run across supported Python versions, Tk tests run with displays on Windows and Linux, and GitHub Actions results match the pushed revision. |
+| 4. Review and fix | Review all files, then stress the password and UI edge cases. | Record the score on both scales. For a score below 9/10 or at or below 95/100, list each gap, fix it, retest, update this log, commit, push, and reassess. |
+
+## Baseline
+
+Windows, Python 3.14.5, Tk 8.6.15. The old script compiled and opened a real Tk window on commit `4bb2fe6`.
+
+- [Password check]: Rated `Aa1!1111` strong. Repeats boosted the score.
+- [Password check]: Rejected a passphrase with spaces. Useful input got no score.
+- [Password suggestion]: Used `random.choice` and could omit a character class. Its own checker could reject the result.
+- [Desktop]: Kept old results after input changes and allowed the result field to be edited. The shown score could mislead.
+- [Clipboard]: Copied empty input and made a blanket claim about persistence. The system can behave differently.
+- [README]: Used the wrong script name and told users to install Tk via pip. Setup failed as written.
+- [Tests]: Had no test suite or CI. Regressions had no gate.
+
+## Review rubric
+
+| Area | Points | Evidence |
+| --- | ---: | --- |
+| Password behavior and privacy | 30 | Pattern checks, secure generation, bounded inputs, disclosed limits, and local use |
+| Desktop behavior | 25 | Real Tk tests for keyboard, focus, app state, masking and clipboard behavior |
+| Regression tests and CI | 30 | Boundary tests, clean install checks and passing jobs on the pushed revision |
+| Docs and maintainability | 15 | Clear launch paths, focused modules, accurate docs and verified checkpoints |
+
+The score measures the app and its verified checks. The password meter gives an estimate. See [NIST password strength guidance](https://pages.nist.gov/800-63-4/sp800-63b/passwords/).
