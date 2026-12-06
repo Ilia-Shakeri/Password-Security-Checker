@@ -21,12 +21,15 @@ from PySide6.QtGui import (
 from PySide6.QtWidgets import (
     QApplication,
     QCheckBox,
+    QFrame,
     QGroupBox,
     QHBoxLayout,
     QLabel,
     QLineEdit,
     QMenu,
     QPushButton,
+    QScrollArea,
+    QStackedLayout,
     QVBoxLayout,
     QWidget,
 )
@@ -172,7 +175,25 @@ class PasswordSecurityChecker(QWidget):
         field = QVBoxLayout()
         field.setSpacing(5)
         field.addWidget(input_label)
-        field.addWidget(self.input_area)
+        self._field_pages = QStackedLayout()
+        self._field_pages.addWidget(self.input_area)
+        self._preview = None
+        if QApplication.clipboard().supportsSelection():
+            # Keep the editable field masked where Qt copies visible selections automatically.
+            self._preview = QLabel()
+            self._preview.setTextFormat(Qt.TextFormat.PlainText)
+            self._preview.setTextInteractionFlags(Qt.TextInteractionFlag.NoTextInteraction)
+            self._preview.setMargin(6)
+            preview_area = QScrollArea()
+            preview_area.setFrameShape(QFrame.Shape.NoFrame)
+            preview_area.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+            preview_area.setWidgetResizable(True)
+            preview_area.setWidget(self._preview)
+            preview_area.setFixedHeight(
+                self.input_area.sizeHint().height() + preview_area.horizontalScrollBar().sizeHint().height()
+            )
+            self._field_pages.addWidget(preview_area)
+        field.addLayout(self._field_pages)
         form.addLayout(field)
 
         self.show_password = QCheckBox("Show password")
@@ -245,9 +266,26 @@ class PasswordSecurityChecker(QWidget):
         self.status.clear()
         if not has_password:
             self.hide_password()
+        elif self._preview is not None and self.show_password.isChecked():
+            self._preview.setText(self.input_area.text())
 
     def toggle_password(self, show):
-        self.input_area.setEchoMode(QLineEdit.EchoMode.Normal if show else QLineEdit.EchoMode.Password)
+        if self._preview is None:
+            self.input_area.setEchoMode(QLineEdit.EchoMode.Normal if show else QLineEdit.EchoMode.Password)
+            return
+
+        if show:
+            self._preview.setText(self.input_area.text())
+            if self.input_area.hasFocus():
+                self.show_password.setFocus()
+            self._field_pages.setCurrentIndex(1)
+        else:
+            preview_area = self._field_pages.currentWidget()
+            restore_focus = preview_area.hasFocus() or preview_area.isAncestorOf(self.focusWidget())
+            self._preview.clear()
+            self._field_pages.setCurrentWidget(self.input_area)
+            if restore_focus:
+                self.input_area.setFocus()
 
     def hide_password(self):
         self.show_password.setChecked(False)

@@ -9,7 +9,7 @@ from threading import Event
 from unittest.mock import patch
 
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QAccessible
+from PySide6.QtGui import QAccessible, QClipboard
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QLineEdit
 
@@ -72,8 +72,11 @@ class DesktopTests(unittest.TestCase):
         self.app.show_password.click()
         interface = QAccessible.queryAccessibleInterface(self.app.input_area)
         self.assertEqual(interface.text(QAccessible.Text.Name), "Password")
-        self.assertFalse(interface.state().passwordEdit)
-        QTest.keyClick(self.app.input_area, Qt.Key.Key_Escape)
+        if self.application.clipboard().supportsSelection():
+            self.assertTrue(interface.state().passwordEdit)
+        else:
+            self.assertFalse(interface.state().passwordEdit)
+        QTest.keyClick(self.app.focusWidget(), Qt.Key.Key_Escape)
         self.assertEqual(self.app.input_area.echoMode(), QLineEdit.EchoMode.Password)
         self.assertTrue(interface.state().passwordEdit)
         self.assertNotIn(SAMPLE, interface.text(QAccessible.Text.Value))
@@ -225,6 +228,39 @@ class DesktopTests(unittest.TestCase):
         self.app.check_button.click()
         self.wait_for_check()
         self.assertEqual(self.app.result.text(), "Weak")
+
+    @unittest.skipUnless(os.environ.get("CHECKER_TEST_SYSTEM_CLIPBOARD") == "1", "Needs an isolated clipboard.")
+    def test_revealing_and_selecting_does_not_replace_primary_selection(self):
+        clipboard = self.application.clipboard()
+        if not clipboard.supportsSelection():
+            self.skipTest("Needs a display with a primary selection.")
+
+        fixture = "primary selection fixture"
+        clipboard.setText(fixture, QClipboard.Mode.Selection)
+        self.app.input_area.setText(SAMPLE)
+        self.app.show_password.click()
+        self.assertTrue(self.app._preview.isVisible())
+        self.assertEqual(self.app._preview.text(), SAMPLE)
+        self.assertFalse(self.app.input_area.isVisible())
+
+        field_position = self.app.input_area.mapTo(self.app, self.app.input_area.rect().center())
+        self.assertIsNotNone(self.app.focusWidget())
+        QTest.keyClick(self.app.focusWidget(), Qt.Key.Key_A, Qt.KeyboardModifier.ControlModifier)
+        self.assertEqual(clipboard.text(QClipboard.Mode.Selection), fixture)
+
+        target = self.app.childAt(field_position)
+        self.assertIsNotNone(target)
+        center = target.mapFrom(self.app, field_position)
+        QTest.mouseDClick(target, Qt.MouseButton.LeftButton, pos=center)
+        QTest.mouseRelease(target, Qt.MouseButton.LeftButton, pos=center)
+        self.assertEqual(clipboard.text(QClipboard.Mode.Selection), fixture)
+
+        self.app.hide_password()
+        self.assertEqual(clipboard.text(QClipboard.Mode.Selection), fixture)
+        self.assertEqual(self.app._preview.text(), "")
+        self.assertTrue(self.app.input_area.isVisible())
+        self.app.clear_password()
+        self.assertEqual(clipboard.text(QClipboard.Mode.Selection), fixture)
 
     @unittest.skipUnless(os.environ.get("CHECKER_TEST_SYSTEM_CLIPBOARD") == "1", "Needs an isolated clipboard.")
     def test_copy_reaches_another_process_and_paste_reads_it_back(self):

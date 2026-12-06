@@ -136,6 +136,23 @@ The README and docs page point to the same [v1.0.0 release](https://github.com/I
 
 Cleanup review scored **98/100 (9.8/10)**.
 
+## Final review fixes
+
+The next review scored **92/100**. Each fix has its own test, docs, and pushed commit.
+
+| Step | Fix | Check |
+| --- | --- | --- |
+| 11 | Keep revealed passwords out of the X11 selection. | Reveal, try keyboard and mouse selection, then hide and clear in a private X11 session. |
+| 12 | Flag simple Persian keyboard patterns. | Test weak patterns and strong Persian phrases. |
+| 13 | Reject pastes that would cut text. | Test selection replacement and Unicode at the field limit. |
+| 14 | Update the bundled Windows runtime. | Check the runtime in the EXE, run the Windows smoke test, and verify the checksum. |
+| 15 | Test the Windows package in CI. | Wait for the build and smoke test to pass on GitHub. |
+| 16 | Publish and review the new release. | Verify the public downloads, test the published EXE, and score the result. |
+
+### Step 11. X11 clipboard
+
+On displays with a primary selection, Show uses a read-only preview. The editable field stays masked. Keyboard and mouse actions leave the prior selection in place, including after Hide and Clear. The new test reproduced the leak before the change. All 35 tests and 13 Orca speech checks passed in a private X11 session. Windows passed 33 tests and skipped the two clipboard cases that need a private test session or a display with a primary selection.
+
 ## Review rubric
 
 | Area | Points | Evidence |
