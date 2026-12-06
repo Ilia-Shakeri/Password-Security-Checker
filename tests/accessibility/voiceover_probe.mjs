@@ -34,11 +34,23 @@ async function speech(label, pattern, action) {
 try {
   await voiceOver.start();
   app = spawn("python", ["-u", "-c", `
+from ctypes import CDLL, c_char_p, c_long, c_void_p
 from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import QApplication
 from password_security_checker.app import PasswordSecurityChecker
 app = QApplication([])
 app.setApplicationName("Password Security Checker")
+objc = CDLL("/usr/lib/libobjc.A.dylib")
+for method in (objc.objc_getClass, objc.sel_registerName):
+    method.argtypes = [c_char_p]
+    method.restype = c_void_p
+send = objc.objc_msgSend
+send.restype = c_void_p
+send.argtypes = [c_void_p, c_void_p]
+native_app = send(objc.objc_getClass(b"NSApplication"), objc.sel_registerName(b"sharedApplication"))
+send.argtypes = [c_void_p, c_void_p, c_long]
+send(native_app, objc.sel_registerName(b"setActivationPolicy:"), 0)
+send(native_app, objc.sel_registerName(b"activateIgnoringOtherApps:"), 1)
 window = PasswordSecurityChecker()
 window.input_area.setText("${fixture}")
 window.show_password.toggled.connect(lambda visible: print("VISIBLE", visible, flush=True))
@@ -55,6 +67,8 @@ app.exec()
 
   await speech("protected field", /secure (text|edit)|password (text|edit|field)/i, async () => {
     execFileSync("osascript", ["-e", `tell application "System Events" to set frontmost of first process whose unix id is ${app.pid} to true`], { timeout: 7000 });
+    const frontmost = () => execFileSync("osascript", ["-e", 'tell application "System Events" to get unix id of first process whose frontmost is true'], { encoding: "utf8", timeout: 3000 }).trim();
+    await waitFor("frontmost Qt process", () => frontmost() === String(app.pid), 3500);
     await voiceOver.perform(voiceOver.commanderCommands.DESCRIBE_ITEM_WITH_KEYBOARD_FOCUS);
   });
   await speech("eye button label", /show password/i, () => voiceOver.press("Tab"));
