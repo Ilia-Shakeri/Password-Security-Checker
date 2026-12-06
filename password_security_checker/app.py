@@ -40,9 +40,12 @@ def _assess_in_background(password: str, results: SimpleQueue[Assessment]):
 class PasswordInput(QLineEdit):
     copy_requested = Signal()
     paste_requested = Signal(object)
+    hide_requested = Signal()
 
     def keyPressEvent(self, event):
-        if event.matches(QKeySequence.StandardKey.Paste):
+        if event.key() == Qt.Key.Key_Escape:
+            self.hide_requested.emit()
+        elif event.matches(QKeySequence.StandardKey.Paste):
             self.paste_requested.emit(QClipboard.Mode.Clipboard)
         elif event.matches(QKeySequence.StandardKey.Copy) or event.matches(QKeySequence.StandardKey.Cut):
             self.copy_requested.emit()
@@ -115,6 +118,7 @@ class PasswordSecurityChecker(QWidget):
         self.input_area.returnPressed.connect(self.check_password)
         self.input_area.copy_requested.connect(self.use_copy_button)
         self.input_area.paste_requested.connect(self.paste_password)
+        self.input_area.hide_requested.connect(self.hide_password)
         input_label = QLabel("&Password")
         input_label.setBuddy(self.input_area)
         field = QFormLayout()

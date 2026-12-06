@@ -101,6 +101,10 @@ The check mark and three password dots share one source drawing. The app loads t
 
 The workflow and source setup now include the XCB libraries linked by the working Orca image. The macOS and Windows jobs passed in the same run that showed the Linux issue. [Hosted run](https://github.com/Ilia-Shakeri/Password-Security-Checker/actions/runs/47634730691)
 
+- [macOS mask]: Escape depended on the window shortcut being active. The field could stay visible.
+
+The password field now handles Escape directly as well as through the window shortcut. Both Linux and both Windows jobs passed in the run that showed this Mac issue. [Hosted run](https://github.com/Ilia-Shakeri/Password-Security-Checker/actions/runs/47635083725)
+
 ## Review rubric
 
 | Area | Points | Evidence |
