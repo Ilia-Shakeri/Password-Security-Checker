@@ -34,7 +34,7 @@ You can also run `"Password Security Checker.py"` with the same virtual environm
 - **Check** or **Enter** estimates how easy the text may be to guess. The local [zxcvbn meter](https://github.com/dwolfhub/zxcvbn-python) checks common patterns and scores up to 72 characters, including spaces and Unicode. It compares some look-alike forms and invisible marks for scoring while keeping your input intact.
 - **Suggest Password** fills the masked field with a 20-character password and checks it. Each suggestion uses the system's secure random source and includes lowercase and uppercase letters, digits and symbols.
 - **Show** reveals the field. **Hide** or **Escape** masks it. **Tab** moves through the controls. **Alt+P** focuses the field.
-- **Copy** writes single-line text to the system clipboard. Paste into the field with your usual shortcut. Copy and Check reject line breaks and control characters.
+- **Copy** writes single-line text to the system clipboard. Paste into the field with your usual shortcut. Clipboard paste, Copy, and Check reject line breaks and control characters.
 - **Clear** empties the field, removes its result and returns focus to the field.
 
 System clipboard history and clipboard managers may keep copies. On Linux with X11, a clipboard manager can keep the copied text available after the app closes.

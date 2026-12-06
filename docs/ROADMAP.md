@@ -56,6 +56,10 @@ The review target is **97/100 (9.7/10)** when all five jobs pass on the final re
 
 The first review run scored **94/100 (9.4/10)** with four jobs passing and the Python 3.11 X11 job failing. The Linux step now puts test failure details in the check results and still exits with an error. [First review run](https://github.com/Ilia-Shakeri/Password-Security-Checker/actions/runs/47632300436)
 
+- [X11 clipboard]: Tk handled a synthetic NUL value differently on Python 3.11. Invalid text could reach the widget before the check.
+
+Clipboard paste now checks text before it touches the field or replaces selected text. The test covers NUL and line breaks at that boundary. The Copy guard still checks the field before writing to the clipboard. The Windows suite passed 28 tests and reserved the cross-process clipboard test for isolated runners. [Run with the failure detail](https://github.com/Ilia-Shakeri/Password-Security-Checker/actions/runs/47632656127/job/146028514517)
+
 ## Review rubric
 
 | Area | Points | Evidence |

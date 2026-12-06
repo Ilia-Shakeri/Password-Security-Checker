@@ -119,9 +119,9 @@ class DesktopTests(unittest.TestCase):
         self.app.password.set(SAMPLE)
         self.assertEqual(self.app.status.get(), "")
 
-    def test_copy_rejects_line_breaks_and_nul_without_touching_the_clipboard(self):
+    def test_copy_rejects_line_breaks_without_touching_the_clipboard(self):
         with patch.object(self.window, "clipboard_clear") as clipboard_clear:
-            for password in ("left\r\nright", "left\x00right", "left\u2028right"):
+            for password in ("left\r\nright", "left\u2028right"):
                 with self.subTest(password=password):
                     self.app.password.set(password)
                     self.app.copy_button.invoke()
@@ -143,12 +143,20 @@ class DesktopTests(unittest.TestCase):
         self.app.password.set(SAMPLE)
         self.app.input_area.selection_range(0, tk.END)
         self.app.input_area.icursor(tk.END)
-        tcl = self.window.tk
-        tcl.call("rename", "::tk::GetSelection", "::tk::OriginalGetSelection")
-        self.window.createcommand("::tk::GetSelection", lambda *_: text)
-        self.app.input_area.event_generate("<<Paste>>")
+        with patch.object(self.window, "clipboard_get", return_value=text):
+            self.app.input_area.event_generate("<<Paste>>")
         self.assertEqual(self.app.password.get(), text)
         self.assertEqual(self.app.input_area.cget("show"), MASK)
+
+    def test_paste_rejects_control_characters_before_replacing_the_selection(self):
+        self.app.password.set(SAMPLE)
+        self.app.input_area.selection_range(0, tk.END)
+        for text in ("left\r\nright", "left\x00right", "left\u2028right"):
+            with self.subTest(text=text), patch.object(self.window, "clipboard_get", return_value=text):
+                self.app.input_area.event_generate("<<Paste>>")
+                self.assertIn("single line", self.app.status.get())
+                self.assertEqual(self.app.input_area.get(), SAMPLE)
+                self.assertTrue(self.app.input_area.selection_present())
 
     def test_keyboard_focus_follows_action_order(self):
         self.app.password.set(SAMPLE)

@@ -76,6 +76,7 @@ class PasswordSecurityChecker:
         self.input_area.bind("<KP_Enter>", self.on_enter)
         self.input_area.bind("<<Copy>>", self.use_copy_button)
         self.input_area.bind("<<Cut>>", self.use_copy_button)
+        self.input_area.bind("<<Paste>>", self.paste_password)
         self.window.bind("<Alt-p>", self.focus_password)
         self.window.bind("<Escape>", self.hide_password)
         self.window.bind("<Destroy>", self._cancel_check_timer)
@@ -168,6 +169,24 @@ class PasswordSecurityChecker:
     def use_copy_button(self, _event):
         if self.password.get():
             self.status.set("Use Copy to put the password on the clipboard.")
+        return "break"
+
+    def paste_password(self, _event):
+        try:
+            text = self.window.clipboard_get()
+        except tk.TclError:
+            self.status.set("The clipboard has no readable text.")
+            return "break"
+        if has_unsupported_characters(text):
+            self.status.set(SINGLE_LINE_MESSAGE)
+            return "break"
+        if text:
+            if self.input_area.selection_present():
+                start = self.input_area.index("sel.first")
+                self.input_area.delete(start, "sel.last")
+                self.input_area.icursor(start)
+            self.input_area.insert(tk.INSERT, text)
+            self.input_area.xview(tk.INSERT)
         return "break"
 
     def copy_password(self):

@@ -50,7 +50,8 @@ jobs:
             printf '%s\n' "$output"
           else
             printf '%s\n' "$output"
-            detail=${output//'%'/'%25'}
+            detail=$(printf '%s\n' "$output" | tail -n 25)
+            detail=${detail//'%'/'%25'}
             detail=${detail//$'\r'/'%0D'}
             detail=${detail//$'\n'/'%0A'}
             printf '::error::%s\n' "$detail"
