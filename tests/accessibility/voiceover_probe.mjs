@@ -55,6 +55,7 @@ app.exec()
 
   await speech("protected field", /secure (text|edit)|password (text|edit|field)/i, async () => {
     execFileSync("osascript", ["-e", `tell application "System Events" to set frontmost of first process whose unix id is ${app.pid} to true`], { timeout: 7000 });
+    await voiceOver.perform(voiceOver.commanderCommands.DESCRIBE_ITEM_WITH_KEYBOARD_FOCUS);
   });
   await speech("eye button label", /show password/i, () => voiceOver.press("Tab"));
   await voiceOver.press("Space");
