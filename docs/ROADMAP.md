@@ -128,12 +128,20 @@ The final palette checks measured at least 5.83:1 for text and 3.05:1 for the te
 
 The rebuilt Windows x64 file opened on Windows 11. The native test checked its icon, masked field, Persian result, and checksum, and Authenticode reported `NotSigned`. The review rose from 8.8 to 8.9 to **9.8/10 (98/100)**.
 
+### Step 10. Repository cleanup and release check
+
+Removed 557 generated files totaling 173.3 MiB. These were local builds, test downloads, interpreter caches, and temporary browser files. The virtual environment remains available for development. The EXE, SHA-256 file, and runtime source archives match their existing Git entries.
+
+The README and docs page point to the same [v1.0.0 release](https://github.com/Ilia-Shakeri/Password-Security-Checker/releases/tag/v1.0.0) assets. The public EXE matched the repo copy and checksum, reported `NotSigned`, and opened in the Windows smoke test. A fresh Windows build, the 34 Linux tests with the system clipboard, the 13 Orca speech checks, and exact logo and favicon regeneration also passed.
+
+Cleanup review scored **98/100 (9.8/10)**.
+
 ## Review rubric
 
 | Area | Points | Evidence |
 | --- | ---: | --- |
 | Password behavior and privacy | 30 | Pattern checks, secure generation, bounded inputs, disclosed limits, and local use |
-| Desktop behavior | 25 | Real Tk tests for keyboard, focus, app state, masking and clipboard behavior |
+| Desktop behavior | 25 | Native desktop tests for keyboard, focus, masking, and clipboard behavior, plus Orca speech checks |
 | Regression tests and CI | 30 | Boundary tests, clean install checks and passing jobs on the pushed revision |
 | Docs and maintainability | 15 | Clear launch paths, focused modules, accurate docs and verified checkpoints |
 

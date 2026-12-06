@@ -80,4 +80,14 @@ With the virtual environment active, run `python -m unittest discover -s tests -
 
 The [Orca smoke test](tests/accessibility/orca_smoke.py) runs in a private X11 session. It needs Orca, Speech Dispatcher with its dummy module, D-Bus, AT-SPI, Xvfb, Openbox, xdotool, and xclip. Run it with `.venv/bin/python tests/accessibility/orca_smoke.py`.
 
-[Windows build guide and runtime sources](packaging/README.md) · [Roadmap and test log](docs/ROADMAP.md) · [Docs page](docs/index.html) · [MIT license](LICENSE)
+## Repository layout
+
+| Path | Contents |
+| --- | --- |
+| [`password_security_checker/`](password_security_checker) | Desktop app and offline password checks |
+| [`tests/`](tests) | Core, desktop, clipboard, and Orca checks |
+| [`docs/`](docs) | Project page, artwork, and [test log](docs/ROADMAP.md) |
+| [`scripts/`](scripts) and [`packaging/`](packaging) | Artwork tools and [Windows build instructions](packaging/README.md) |
+| [`release/`](release) | Checked-in EXE and SHA-256 file |
+
+Local builds and smoke-test downloads can go in the ignored `build/` folder. See the [MIT license](LICENSE) and [bundled runtime licenses](packaging/licenses).

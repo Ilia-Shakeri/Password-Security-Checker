@@ -12,6 +12,8 @@ From the repo root in PowerShell, after creating `.venv` as shown in the [setup 
 
 The build script writes a SHA-256 file and checks that Authenticode reports `NotSigned`. The test opens the EXE and checks its icon, protected field, and score for a synthetic Persian sample. It needs a Windows desktop session.
 
+Use the [v1.0.0 release](https://github.com/Ilia-Shakeri/Password-Security-Checker/releases/tag/v1.0.0) for the published build. The matching repo copy and checksum live in [`release/`](../release). The ignored `build/` directory holds local build outputs and can be cleared after verification.
+
 ## Runtime sources and licenses
 
 The app uses the MIT license. The EXE includes the unmodified LGPLv3 Qt Base, PySide6 Essentials, and Shiboken libraries. The project hosts their matching source archives.
