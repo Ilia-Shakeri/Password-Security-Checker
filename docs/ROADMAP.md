@@ -153,6 +153,10 @@ The next review scored **92/100**. Each fix has its own test, docs, and pushed c
 
 On displays with a primary selection, Show uses a read-only preview. The editable field stays masked. Keyboard and mouse actions leave the prior selection in place, including after Hide and Clear. The new test reproduced the leak before the change. All 35 tests and 13 Orca speech checks passed in a private X11 session. Windows passed 33 tests and skipped the two clipboard cases that need a private test session or a display with a primary selection.
 
+### Step 12. Persian keyboard patterns
+
+The meter maps the standard Persian letter keys onto the same physical QWERTY positions and checks for runs of adjacent keys. It caps simple runs with short number or symbol additions at Fair and gives advice for the pattern. The original text still goes to Copy. All 36 tests passed on private X11. Windows passed 34 and skipped the two platform or clipboard cases. The new cases cover rows in both directions, diagonal walks, local digits, half-spaces, and strong phrases that contain a short walk. [Layout source](https://sources.debian.org/src/xkeyboard-config/2.26-2/symbols/ir)
+
 ## Review rubric
 
 | Area | Points | Evidence |

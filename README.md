@@ -21,7 +21,7 @@ Get-FileHash .\Password-Security-Checker.exe -Algorithm SHA256
 ## What it does
 
 - **Estimates strength offline.** The colored meter pairs its five levels with text and emoji. It checks up to 72 characters, including spaces and Unicode.
-- **Checks patterns across languages.** The [zxcvbn meter](https://github.com/dwolfhub/zxcvbn-python) and curated word lists cover English, Persian, Arabic, Urdu, Spanish, French, German, Russian, Turkish, Portuguese, Hindi, Chinese, Japanese, and Korean. The meter compares Persian and Arabic digits, common letter variants, and half-spaces. The clipboard keeps the text you entered.
+- **Checks patterns across languages.** The [zxcvbn meter](https://github.com/dwolfhub/zxcvbn-python) and curated word lists cover English, Persian, Arabic, Urdu, Spanish, French, German, Russian, Turkish, Portuguese, Hindi, Chinese, Japanese, and Korean. The meter compares Persian and Arabic digits, common letter variants, and half-spaces. It also flags simple walks on the standard Persian keyboard. The clipboard keeps the text you entered.
 - **Makes secure random suggestions.** Each suggestion has 20 characters, with uppercase and lowercase letters, digits, and symbols.
 - **Works by keyboard and screen reader.** The app masks input by default. Orca on Ubuntu X11 read the protected field, controls, strength result, and status messages.
 

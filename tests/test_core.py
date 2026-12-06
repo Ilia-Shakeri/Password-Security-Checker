@@ -81,6 +81,16 @@ class PasswordAssessmentTests(unittest.TestCase):
                 self.assertLessEqual(result.score, 2)
                 self.assertIn("Common words", result.advice)
 
+    def test_simple_persian_keyboard_walks_are_weak(self):
+        for password in (
+            "ضصثقفغعهخحجچ۱۲۳۴!", "شسیبلاتنمکگ۱۲۳۴!", "ظطزرذدپو۱۲۳۴!",
+            "چجحخهعغفقثصض٢٠٢٦!", "۱ضشظ۲صسط۳ثیز۴قبر!", "ضصثقفغ\u200cشسیبلاتنمك۱۴۰۵!",
+        ):
+            with self.subTest(password=password):
+                result = assess_password(password)
+                self.assertLessEqual(result.score, 2)
+                self.assertIn("Persian keyboard", result.advice)
+
     def test_common_words_in_other_scripts_are_weak(self):
         for password in (
             "كَلِمَةالسر١٢٣", "پاکستان۱۲۳۴", "contraseña2026", "motdepasse123", "kennwort123",
@@ -91,7 +101,7 @@ class PasswordAssessmentTests(unittest.TestCase):
                 self.assertLessEqual(assess_password(password).score, 2)
 
     def test_uncommon_multilingual_text_can_still_score_high(self):
-        for password in ("کاشی کبالت توت‌فرنگی شبدر", "veranda igloo 桔梗 کبالت"):
+        for password in ("کاشی کبالت توت‌فرنگی شبدر", "veranda igloo 桔梗 کبالت", "ضصثقفغ--کبالت شبدر توت"):
             with self.subTest(password=password):
                 self.assertGreaterEqual(assess_password(password).score, 3)
 
