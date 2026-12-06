@@ -8,7 +8,7 @@
 
 ## Download for Windows
 
-**[Download Password Security Checker (.exe)](https://github.com/Ilia-Shakeri/Password-Security-Checker/releases/download/v1.0.0/Password-Security-Checker.exe)** · [SHA-256 checksum](https://github.com/Ilia-Shakeri/Password-Security-Checker/releases/download/v1.0.0/Password-Security-Checker.exe.sha256) · [Release notes](https://github.com/Ilia-Shakeri/Password-Security-Checker/releases/tag/v1.0.0)
+**[Download Password Security Checker (.exe)](https://github.com/Ilia-Shakeri/Password-Security-Checker/releases/latest/download/Password-Security-Checker.exe)** · [SHA-256 checksum](https://github.com/Ilia-Shakeri/Password-Security-Checker/releases/latest/download/Password-Security-Checker.exe.sha256) · [Release notes](https://github.com/Ilia-Shakeri/Password-Security-Checker/releases/latest)
 
 This portable, unsigned Windows x64 build was tested on Windows 11. It includes Python and Qt. To verify the download, run this command next to the file and compare the hash with the checksum above.
 

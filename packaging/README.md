@@ -16,7 +16,7 @@ If you have multiple Python 3.14 installs, use the pinned interpreter's full pat
 
 The Windows package job repeats the build and smoke test on GitHub. On release tags it also fetches and tests the matching `release/` files. Wait for the tagged checks to pass before publishing those files as release assets.
 
-Use the [v1.0.0 release](https://github.com/Ilia-Shakeri/Password-Security-Checker/releases/tag/v1.0.0) for the published build. The matching repo copy and checksum live in [`release/`](../release). The ignored `build/` directory holds local build outputs and can be cleared after verification.
+Get the published build from the [latest release](https://github.com/Ilia-Shakeri/Password-Security-Checker/releases/latest). The release tag contains the matching repo copy and checksum in [`release/`](../release). The ignored `build/` directory holds local build outputs and can be cleared after verification.
 
 ## Runtime sources and licenses
 
