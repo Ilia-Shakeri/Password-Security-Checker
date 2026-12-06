@@ -71,6 +71,30 @@ class PasswordAssessmentTests(unittest.TestCase):
         self.assertIsNone(assessment.score)
         self.assertIn("expands", assessment.advice)
 
+    def test_common_persian_words_and_spelling_variants_are_weak(self):
+        for password in (
+            "گذرواژه۱۲۳!", "رمز\u200cعبور١٢٣!", "كَلِمِه\u200cعبور۱۲۳", "ســــلام۱۲۳",
+            "على۱۲۳", "دوستتدارم۱۴۰۳!", "تهران۱۲۳۴", "سلامدوستتدارمتهرانایران", "سلام دوستتدارم تهران ایران",
+        ):
+            with self.subTest(password=password):
+                result = assess_password(password)
+                self.assertLessEqual(result.score, 2)
+                self.assertIn("Common words", result.advice)
+
+    def test_common_words_in_other_scripts_are_weak(self):
+        for password in (
+            "كَلِمَةالسر١٢٣", "پاکستان۱۲۳۴", "contraseña2026", "motdepasse123", "kennwort123",
+            "пароль1234", "merhaba1234", "palavrapasse123", "पासवर्ड१२३", "生日快乐123",
+            "パスワード123", "비밀번호123",
+        ):
+            with self.subTest(password=password):
+                self.assertLessEqual(assess_password(password).score, 2)
+
+    def test_uncommon_multilingual_text_can_still_score_high(self):
+        for password in ("کاشی کبالت توت‌فرنگی شبدر", "veranda igloo 桔梗 کبالت"):
+            with self.subTest(password=password):
+                self.assertGreaterEqual(assess_password(password).score, 3)
+
 
 class PasswordGenerationTests(unittest.TestCase):
     def test_generated_passwords_include_all_groups(self):

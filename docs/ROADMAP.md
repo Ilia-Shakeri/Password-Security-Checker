@@ -65,6 +65,21 @@ The final review scored **97/100 (9.7/10)**. The breakdown is 28/30 for password
 - [Password meter]: The dictionary focuses on English. Weak words from other languages can get a high score.
 - [Desktop]: Screen-reader behavior still needs a live check. Spoken feedback is unverified.
 
+## Follow-up checkpoints
+
+| Step | Work | Pass when |
+| --- | --- | --- |
+| 5. Language coverage | Extend offline word checks, starting with Persian. | Common words, names, joined phrases, local digits, and spelling variants score low. Uncommon passphrases still score high. |
+| 6. Screen reader | Expose the input, controls, result and status as accessible widgets. | A real reader speaks the keyboard flow, validation and strength, while the masked sample stays private. |
+| 7. Mark and docs | Add one mark to the app, docs and docs favicon. | The app loads its icon and the docs favicon opens from the docs page. |
+| 8. Windows EXE | Build and verify an unsigned Windows x64 EXE. | A fresh launch works, the EXE icon is present, the hash matches, and Authenticode reports `NotSigned`. |
+
+### Step 5. Language coverage
+
+The meter adds 583 curated words, names, and phrases across 13 languages in addition to its English dictionaries. Its comparison folds common Persian and Arabic letter variants, decimal digits, half-spaces, and Arabic vowel marks. A string made solely from these common words and a few digits or separators scores at most Fair. Copy keeps the entered spelling. These lists have limited coverage and are maintained with the app.
+
+The Windows suite passed 31 tests. The cross-process clipboard test remains reserved for isolated runners. New tests cover all 13 added languages, common word chains, and stronger Persian and mixed-script phrases.
+
 ## Review rubric
 
 | Area | Points | Evidence |

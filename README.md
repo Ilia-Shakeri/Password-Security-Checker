@@ -39,7 +39,7 @@ You can also run `"Password Security Checker.py"` with the same virtual environm
 
 System clipboard history and clipboard managers may keep copies. On Linux with X11, a clipboard manager can keep the copied text available after the app closes.
 
-The meter uses a dictionary focused on English. It can miss local words, personal details and other patterns. Password checks run in memory with a built-in dictionary. Breach status stays unknown.
+The offline meter checks English and common words, names, and phrases in Persian, Arabic, Urdu, Spanish, French, German, Russian, Turkish, Portuguese, Hindi, Chinese, Japanese, and Korean. It handles Persian and Arabic digits, Arabic and Persian letter variants, and half-spaces in its comparison. It can still miss local words, names and phrases. Password checks run in memory. Breach status stays unknown.
 
 If startup reports missing dependencies, repeat the install command with the same Python used to run the app. If Tk cannot open a window, check Tk from a desktop session.
 

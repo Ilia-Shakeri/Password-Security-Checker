@@ -7,6 +7,8 @@ from dataclasses import dataclass
 
 from zxcvbn import zxcvbn
 
+from .common_words import DICTIONARY_NAME, is_simple_word_chain, register_common_words
+
 MAX_CHECK_LENGTH = 72
 MIN_RECOMMENDED_LENGTH = 15
 MAX_SHORT_SCORE = 2
@@ -20,6 +22,7 @@ CHARACTER_GROUPS = (
 ALPHABET = "".join(CHARACTER_GROUPS)
 STRENGTH_LABELS = ("Very weak", "Weak", "Fair", "Strong", "Very strong")
 SINGLE_LINE_MESSAGE = "Use a single line with no control characters."
+ARABIC_LETTER_EQUIVALENTS = str.maketrans({"ي": "ی", "ى": "ی", "ك": "ک", "ـ": None})
 
 
 @dataclass(frozen=True)
@@ -56,6 +59,11 @@ def assess_password(password: str) -> Assessment:
     feedback = result["feedback"]
     advice = [feedback["warning"], *feedback["suggestions"]]
     score = result["score"]
+    if is_simple_word_chain(comparison, _CHAIN_WORDS):
+        score = min(score, 2)
+        advice.insert(0, "Common words and names are easy to guess.")
+    elif score <= 2 and any(match.get("dictionary_name") == DICTIONARY_NAME for match in result["sequence"]):
+        advice.insert(0, "Common words and names are easy to guess.")
     if min(len(password), len(comparison)) < MIN_RECOMMENDED_LENGTH:
         score = min(score, MAX_SHORT_SCORE)
         advice.append(f"Aim for at least {MIN_RECOMMENDED_LENGTH} characters.")
@@ -68,12 +76,20 @@ def has_unsupported_characters(text: str) -> bool:
 
 def _comparison_text(password: str) -> str:
     """Fold compatibility forms and omit common invisible formatting marks for scoring."""
+    normalized = unicodedata.normalize("NFKC", password).translate(ARABIC_LETTER_EQUIVALENTS)
     return "".join(
-        character for character in unicodedata.normalize("NFKC", password)
-        if unicodedata.category(character) != "Cf"
-        and character != "\u034f"
-        and "VARIATION SELECTOR" not in unicodedata.name(character, "")
+        str(digit) if (digit := unicodedata.decimal(character, None)) is not None else character
+        for character in normalized
+        if _keep_for_comparison(character)
     )
+
+
+def _keep_for_comparison(character: str) -> bool:
+    name = unicodedata.name(character, "")
+    category = unicodedata.category(character)
+    if category == "Mn" and name.startswith("ARABIC "):
+        return False
+    return category != "Cf" and character != "\u034f" and "VARIATION SELECTOR" not in name
 
 
 def generate_password() -> str:
@@ -82,3 +98,6 @@ def generate_password() -> str:
         candidate = "".join(secrets.choice(ALPHABET) for _ in range(SUGGESTION_LENGTH))
         if all(any(character in group for character in candidate) for group in CHARACTER_GROUPS):
             return candidate
+
+
+_CHAIN_WORDS = register_common_words(_comparison_text)
