@@ -73,7 +73,7 @@ def drive_app(log):
     check_speech(log, "empty input help", "Enter or suggest a password", lambda: keys("Return"))
     run("xdotool", "type", "--clearmodifiers", WEAK)
     check_speech(log, "weak strength estimate", "strength estimate. weak", lambda: keys("Return"))
-    check_speech(log, "show control and hidden state", "Show password check box not checked", lambda: keys("Tab"))
+    check_speech(log, "eye toggle label", "Show password", lambda: keys("Tab"))
     check_speech(log, "check control", "Check push button", lambda: keys("Tab"))
     check_speech(log, "suggest control", "Suggest Password push button", lambda: keys("Tab"))
     check_speech(log, "generated password feedback", "New password ready", lambda: keys("space"))

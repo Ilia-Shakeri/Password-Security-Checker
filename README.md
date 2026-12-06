@@ -16,14 +16,16 @@ This portable, unsigned Windows x64 build was tested on Windows 11. It includes 
 Get-FileHash .\Password-Security-Checker.exe -Algorithm SHA256
 ```
 
-<img src="docs/assets/app-preview.png" width="620" alt="Password Security Checker showing a masked password, four labeled action buttons, and a Very strong strength result">
+<img src="docs/assets/app-preview.png" width="620" alt="Password Security Checker with an eye button inside the masked password field and a Very strong result">
+
+Preview from the current source.
 
 ## What it does
 
 - **Estimates strength offline.** The colored meter pairs its five levels with text and emoji. It checks up to 72 characters, including spaces and Unicode.
 - **Checks patterns across languages.** The [zxcvbn meter](https://github.com/dwolfhub/zxcvbn-python) and curated word lists cover English, Persian, Arabic, Urdu, Spanish, French, German, Russian, Turkish, Portuguese, Hindi, Chinese, Japanese, and Korean. The meter compares Persian and Arabic digits, common letter variants, and half-spaces. It also flags simple walks on the standard Persian keyboard. The clipboard keeps the text you entered.
 - **Makes secure random suggestions.** Each suggestion has 20 characters, with uppercase and lowercase letters, digits, and symbols.
-- **Works by keyboard and screen reader.** The app masks input by default. Orca on Ubuntu X11 read the protected field, controls, strength result, and status messages.
+- **Works by keyboard and screen reader.** Real speech tests covered NVDA on Windows 11, VoiceOver on macOS, and Orca on Ubuntu X11. See the [test log](docs/ROADMAP.md#step-17-eye-button-and-live-screen-readers).
 
 Strength is an estimate based on known patterns. Passwords are processed in memory. Breach status stays unknown.
 
@@ -33,11 +35,13 @@ Strength is an estimate based on known patterns. Passwords are processed in memo
 | --- | --- |
 | Check the current value | **Check**, or **Enter** in the field |
 | Fill the field with a new password | **Suggest Password** |
-| Reveal or mask the value | **Show password**, or **Escape** to mask |
+| Reveal or mask the value | Click the eye in the field, or tab to it and press **Space**. **Escape** masks the value. |
 | Move through the controls | **Tab** and **Shift+Tab**. **Alt+P** focuses the field |
 | Copy or clear the value | **Copy** or **Clear** |
 
-Use your platform’s usual Paste shortcut. Clipboard paste, Copy, and Check reject line breaks and control characters. If a paste would exceed the field limit, the app keeps the current text and warns you. On X11, **Show password** opens a read-only preview to keep the text out of the system selection. Turn it off or press **Escape** to edit.
+The eye is named **Show password** for screen readers. It opens a read-only preview while the edit field stays protected. Press **Escape** or toggle the eye again to edit.
+
+Use your platform’s usual Paste shortcut. Clipboard paste, Copy, and Check reject line breaks and control characters. If a paste would exceed the field limit, the app keeps the current text and warns you.
 
 **Copy** sends the password to the system clipboard. Clipboard history and clipboard managers may retain copies. On X11, keep the app open until you paste if no clipboard manager is running.
 
