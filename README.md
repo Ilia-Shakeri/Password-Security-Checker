@@ -37,7 +37,7 @@ Strength is an estimate based on known patterns. Passwords are processed in memo
 | Move through the controls | **Tab** and **Shift+Tab**. **Alt+P** focuses the field |
 | Copy or clear the value | **Copy** or **Clear** |
 
-Use your platform’s usual Paste shortcut. Clipboard paste, Copy, and Check reject line breaks and control characters. On X11, **Show password** opens a read-only preview to keep the text out of the system selection. Turn it off or press **Escape** to edit.
+Use your platform’s usual Paste shortcut. Clipboard paste, Copy, and Check reject line breaks and control characters. If a paste would exceed the field limit, the app keeps the current text and warns you. On X11, **Show password** opens a read-only preview to keep the text out of the system selection. Turn it off or press **Escape** to edit.
 
 **Copy** sends the password to the system clipboard. Clipboard history and clipboard managers may retain copies. On X11, keep the app open until you paste if no clipboard manager is running.
 

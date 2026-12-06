@@ -50,6 +50,10 @@ def _assess_in_background(password: str, results: SimpleQueue[Assessment]):
     results.put(assessment)
 
 
+def _utf16_length(text: str) -> int:
+    return len(text) + sum(ord(character) > 0xFFFF for character in text)
+
+
 class PasswordInput(QLineEdit):
     copy_requested = Signal()
     paste_requested = Signal(object)
@@ -69,10 +73,22 @@ class PasswordInput(QLineEdit):
 
     def mousePressEvent(self, event):
         if event.button() == Qt.MouseButton.MiddleButton and QApplication.clipboard().supportsSelection():
+            event.accept()
+        else:
+            super().mousePressEvent(event)
+
+    def mouseReleaseEvent(self, event):
+        if event.button() == Qt.MouseButton.MiddleButton and QApplication.clipboard().supportsSelection():
             self.paste_requested.emit(QClipboard.Mode.Selection)
             event.accept()
-            return
-        super().mousePressEvent(event)
+        else:
+            super().mouseReleaseEvent(event)
+
+    def has_room_for_paste(self, text):
+        # Qt counts UTF-16 units, and pasting replaces the selected portion.
+        retained = _utf16_length(self.text()) - _utf16_length(self.selectedText())
+        available = self.maxLength() - retained
+        return len(text) <= available and _utf16_length(text) <= available
 
     def contextMenuEvent(self, event):
         menu = QMenu(self)
@@ -351,6 +367,8 @@ class PasswordSecurityChecker(QWidget):
         text = self._read_clipboard(mode)
         if not text:
             self._set_status("The clipboard has no readable text.", kind="warning")
+        elif not self.input_area.has_room_for_paste(text):
+            self._set_status("Clipboard text is too long for the password field.", kind="warning")
         elif has_unsupported_characters(text):
             self._set_status(SINGLE_LINE_MESSAGE, kind="warning")
         else:

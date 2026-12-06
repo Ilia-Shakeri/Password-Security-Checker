@@ -157,6 +157,10 @@ On displays with a primary selection, Show uses a read-only preview. The editabl
 
 The meter maps the standard Persian letter keys onto the same physical QWERTY positions and checks for runs of adjacent keys. It caps simple runs with short number or symbol additions at Fair and gives advice for the pattern. The original text still goes to Copy. All 36 tests passed on private X11. Windows passed 34 and skipped the two platform or clipboard cases. The new cases cover rows in both directions, diagonal walks, local digits, half-spaces, and strong phrases that contain a short walk. [Layout source](https://sources.debian.org/src/xkeyboard-config/2.26-2/symbols/ir)
 
+### Step 13. Paste limits
+
+Paste checks the field's UTF-16 limit before changing the text. The review found that the X11 middle-click release could also bypass the app's checks, so it now uses the same paste handler once. The new tests cover an exact fit, an overflow with a selected range, and middle-click paste. All 38 tests and 13 Orca speech checks passed in private X11. Windows passed 35 tests and skipped the three platform or clipboard cases.
+
 ## Review rubric
 
 | Area | Points | Evidence |

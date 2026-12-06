@@ -172,6 +172,40 @@ class DesktopTests(unittest.TestCase):
                 self.assertEqual(self.app.input_area.text(), SAMPLE)
                 self.assertTrue(self.app.input_area.hasSelectedText())
 
+    def test_paste_counts_unicode_units_and_preserves_text_on_overflow(self):
+        field = self.app.input_area
+        field.setMaxLength(10)
+        original = "A🌷oldTAIL"
+        field.setText(original)
+        field.setSelection(3, 3)
+        with patch.object(self.app, "_read_clipboard", return_value=" 🌷 "):
+            QTest.keyClick(field, Qt.Key.Key_V, Qt.KeyboardModifier.ControlModifier)
+        self.assertIn("too long", self.app.status.text())
+        self.assertEqual(field.text(), original)
+        self.assertEqual(field.selectedText(), "old")
+
+        with patch.object(self.app, "_read_clipboard", return_value="🌷é"):
+            self.app.paste_password()
+        self.assertEqual(field.text(), "A🌷🌷éTAIL")
+
+    @unittest.skipUnless(os.environ.get("CHECKER_TEST_SYSTEM_CLIPBOARD") == "1", "Needs an isolated clipboard.")
+    def test_middle_click_validates_the_primary_selection_once(self):
+        clipboard = self.application.clipboard()
+        if not clipboard.supportsSelection():
+            self.skipTest("Needs a display with a primary selection.")
+
+        field = self.app.input_area
+        field.setMaxLength(9)
+        field.setText("abcd")
+        clipboard.setText("too-long", QClipboard.Mode.Selection)
+        QTest.mouseClick(field, Qt.MouseButton.MiddleButton)
+        self.assertIn("too long", self.app.status.text())
+        self.assertEqual(field.text(), "abcd")
+
+        clipboard.setText("é", QClipboard.Mode.Selection)
+        QTest.mouseClick(field, Qt.MouseButton.MiddleButton)
+        self.assertEqual(field.text(), "abcdé")
+
     def test_keyboard_focus_follows_action_order(self):
         self.app.input_area.setText(SAMPLE)
         order = (
