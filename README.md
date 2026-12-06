@@ -6,7 +6,15 @@ Check how easy a password may be to guess, or generate a new one. The app works 
 
 ## Run
 
-Use Python 3.11 through 3.14. Setup installs the hash-pinned Qt runtime. On Ubuntu 24.04 with X11, install `python3-venv`, `libegl1`, `libgl1`, `libxcb-cursor0`, `libxcb-icccm4`, `libxcb-image0`, `libxcb-keysyms1`, `libxcb-render-util0`, and `libxkbcommon-x11-0`.
+Use Python 3.11 through 3.14. Setup installs the hash-pinned Qt runtime.
+
+On Ubuntu 24.04 with X11, install the system libraries first.
+
+```sh
+sudo apt-get install python3-venv libegl1 libgl1 libx11-xcb1 libxcb-cursor0 \
+  libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 \
+  libxcb-shape0 libxcb-sync1 libxcb-util1 libxcb-xfixes0 libxkbcommon-x11-0
+```
 
 ```sh
 git clone https://github.com/Ilia-Shakeri/Password-Security-Checker.git

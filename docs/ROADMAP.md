@@ -97,6 +97,10 @@ The workflow installs the missing Linux runtime and reports test failure details
 
 The check mark and three password dots share one source drawing. The app loads the PNG as its window icon. The README, roadmap, and docs page use the same image. The docs page links the ICO as its favicon. A local browser rendered the docs page, and Qt decoded all seven ICO sizes from 16 to 256 pixels. The Windows suite passed 32 tests and reserved the cross-process clipboard case for isolated runners.
 
+- [Hosted Linux]: The clean runner found Qt's XCB plugin but could not load it. The desktop tests could not open a window.
+
+The workflow and source setup now include the XCB libraries linked by the working Orca image. The macOS and Windows jobs passed in the same run that showed the Linux issue. [Hosted run](https://github.com/Ilia-Shakeri/Password-Security-Checker/actions/runs/47634730691)
+
 ## Review rubric
 
 | Area | Points | Evidence |
