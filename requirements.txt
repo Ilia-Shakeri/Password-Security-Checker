@@ -1,0 +1,2 @@
+--only-binary=:all:
+zxcvbn==4.5.0 --hash=sha256:2b6eed621612ce6d65e6e4c7455b966acee87d0280e257956b1f06ccc66bd5ff

@@ -22,6 +22,12 @@ Windows, Python 3.14.5, Tk 8.6.15. The old script compiled and opened a real Tk 
 - [README]: Used the wrong script name and told users to install Tk via pip. Setup failed as written.
 - [Tests]: Had no test suite or CI. Regressions had no gate.
 
+## Step 1. Password logic
+
+Nine core tests passed on Python 3.14.5. Both launch commands showed a real Tk window, rated a known weak sample, and filled the entry with a 20-character suggestion. `pip check` passed after installing the wheel pinned to the [published SHA-256](https://pypi.org/project/zxcvbn/4.5.0/#files).
+
+Inputs under 15 characters can score up to Fair. The 72-character limit follows the [meter's documented bound](https://github.com/dwolfhub/zxcvbn-python#usage). Longer inputs get a message and no estimate. The generator draws a whole candidate with `secrets.choice` and retries when a character group is missing.
+
 ## Review rubric
 
 | Area | Points | Evidence |
