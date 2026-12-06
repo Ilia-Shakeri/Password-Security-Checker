@@ -54,6 +54,8 @@ The Windows suite passed 27 tests and reserved the system clipboard test for iso
 
 The review target is **97/100 (9.7/10)** when all five jobs pass on the final revision. The breakdown is 28/30 for password behavior and privacy, 24/25 for desktop behavior, 30/30 for verification, and 15/15 for docs and maintainability. Dictionary coverage and screen-reader behavior account for the remaining points.
 
+The first review run scored **94/100 (9.4/10)** with four jobs passing and the Python 3.11 X11 job failing. The Linux step now puts test failure details in the check results and still exits with an error. [First review run](https://github.com/Ilia-Shakeri/Password-Security-Checker/actions/runs/47632300436)
+
 ## Review rubric
 
 | Area | Points | Evidence |
