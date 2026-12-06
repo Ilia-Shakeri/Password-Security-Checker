@@ -73,11 +73,17 @@ app.exec()
     await waitFor("frontmost Qt process", () => frontmost() === String(app.pid), 3500);
     await voiceOver.perform(voiceOver.commanderCommands.DESCRIBE_ITEM_WITH_KEYBOARD_FOCUS);
   });
-  await speech("eye button label", /show password/i, () => voiceOver.press("Tab"));
-  await voiceOver.press("Space");
-  await waitFor("button action with protected edit", () => appOutput.includes("VISIBLE True MASKED True"));
-  await voiceOver.press("Escape");
-  await waitFor("escape remasking", () => appOutput.includes("VISIBLE False MASKED True"));
+  await speech("eye label and hidden state", /show password.*unchecked/i, () => voiceOver.press("Tab"));
+  await speech("eye checked state", /(?<!not )\bchecked\b/i, async () => {
+    await voiceOver.press("Space");
+    await waitFor("button action with protected edit", () => appOutput.includes("VISIBLE True MASKED True"));
+    await voiceOver.perform(voiceOver.commanderCommands.DESCRIBE_ITEM_WITH_KEYBOARD_FOCUS);
+  });
+  await speech("eye hidden state after Escape", /unchecked|not checked/i, async () => {
+    await voiceOver.press("Escape");
+    await waitFor("escape remasking", () => appOutput.includes("VISIBLE False MASKED True"));
+    await voiceOver.perform(voiceOver.commanderCommands.DESCRIBE_ITEM_WITH_KEYBOARD_FOCUS);
+  });
   console.log("PASS VoiceOver eye activation and Escape remasking");
   await speech("Check button", /check.*button|button.*check/i, () => voiceOver.press("Tab"));
   await speech("strength feedback", /strength estimate|very weak|weak|fair|strong/i, () => voiceOver.press("Space"));
