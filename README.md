@@ -1,10 +1,12 @@
 # Password Security Checker
 
+<img src="docs/assets/logo.png" width="72" height="72" alt="Password Security Checker mark">
+
 Check how easy a password may be to guess, or generate a new one. The app works offline after setup.
 
 ## Run
 
-Use Python 3.11 through 3.14. Setup installs the hash-pinned Qt runtime. On Ubuntu 24.04 with X11, install `python3-venv`, `libxcb-cursor0`, `libxcb-icccm4`, `libxcb-image0`, `libxcb-keysyms1`, `libxcb-render-util0`, and `libxkbcommon-x11-0`.
+Use Python 3.11 through 3.14. Setup installs the hash-pinned Qt runtime. On Ubuntu 24.04 with X11, install `python3-venv`, `libegl1`, `libgl1`, `libxcb-cursor0`, `libxcb-icccm4`, `libxcb-image0`, `libxcb-keysyms1`, `libxcb-render-util0`, and `libxkbcommon-x11-0`.
 
 ```sh
 git clone https://github.com/Ilia-Shakeri/Password-Security-Checker.git
@@ -61,4 +63,4 @@ On macOS or Linux, use `.venv/bin/python -m unittest discover -s tests -v`. On h
 
 The system clipboard test runs on GitHub Actions. To run it locally with a disposable display or test session, set `CHECKER_TEST_SYSTEM_CLIPBOARD=1`. It replaces the current clipboard contents with sample text.
 
-[CI runs](https://github.com/Ilia-Shakeri/Password-Security-Checker/actions/workflows/checks.yml) · [Upgrade roadmap and test log](docs/ROADMAP.md) · [MIT license](LICENSE)
+[Docs page](docs/index.html) · [CI runs](https://github.com/Ilia-Shakeri/Password-Security-Checker/actions/workflows/checks.yml) · [Upgrade roadmap and test log](docs/ROADMAP.md) · [MIT license](LICENSE)

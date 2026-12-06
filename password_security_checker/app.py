@@ -2,11 +2,12 @@
 
 import os
 import sys
+from pathlib import Path
 from queue import Empty, SimpleQueue
 from threading import Thread
 
 from PySide6.QtCore import Qt, QTimer, Signal
-from PySide6.QtGui import QAccessible, QAccessibleAnnouncementEvent, QClipboard, QKeySequence, QShortcut
+from PySide6.QtGui import QAccessible, QAccessibleAnnouncementEvent, QClipboard, QIcon, QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QApplication,
     QCheckBox,
@@ -24,6 +25,7 @@ from PySide6.QtWidgets import (
 from .core import SINGLE_LINE_MESSAGE, Assessment, assess_password, generate_password, has_unsupported_characters
 
 APP_TITLE = "Password Security Checker"
+LOGO_PATH = Path(__file__).resolve().parents[1] / "docs" / "assets" / "logo.png"
 CHECK_ERROR = Assessment(None, "Could not check this text. Try Check again.")
 
 
@@ -94,6 +96,7 @@ class PasswordSecurityChecker(QWidget):
     def __init__(self):
         super().__init__()
         self.setWindowTitle(APP_TITLE)
+        self.setWindowIcon(QIcon(str(LOGO_PATH)))
         self.setMinimumWidth(410)
         self._check_stale = False
         self._results = SimpleQueue()
@@ -269,5 +272,6 @@ def main():
     application = QApplication.instance() or QApplication(sys.argv)
     application.setApplicationName(APP_TITLE)
     window = PasswordSecurityChecker()
+    application.setWindowIcon(window.windowIcon())
     window.show()
     return application.exec()

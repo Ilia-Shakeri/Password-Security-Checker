@@ -1,5 +1,7 @@
 # Upgrade roadmap
 
+<img src="assets/logo.png" width="48" height="48" alt="Password Security Checker mark">
+
 Each step runs its checks, updates this log and the user docs, then gets its own commit and push. Compare the remote branch with the local commit before starting the next step.
 
 | Step | Work | Pass when |
@@ -85,6 +87,15 @@ The Windows suite passed 31 tests. The cross-process clipboard test remains rese
 Qt 6.12.1 supplies the named, protected password field and standard keyboard controls. The app sends assistive-technology announcements for validation, estimates, and action feedback. Both launchers use the same desktop across Linux, Windows, and macOS.
 
 The [Orca speech test](../tests/accessibility/orca_smoke.py) passed 13 checks in an isolated Ubuntu 24.04 X11 session. It drove the app by keyboard, read Orca's actual speech output, and verified clipboard copy from another process. Neither masked sample appeared in that speech. All 32 desktop and core tests passed in a separate X11 session. The Windows suite passed 31 locally and reserved the cross-process clipboard case for isolated runners.
+
+- [Hosted Linux]: The Qt library needed EGL on the clean runner. Tests stopped at import.
+- [Hosted macOS]: The first Qt job failed. Its public check lacked the test trace.
+
+The workflow installs the missing Linux runtime and reports test failure details on every platform. [First Qt workflow](https://github.com/Ilia-Shakeri/Password-Security-Checker/actions/runs/47634355425)
+
+### Step 7. Mark and docs
+
+The check mark and three password dots share one source drawing. The app loads the PNG as its window icon. The README, roadmap, and docs page use the same image. The docs page links the ICO as its favicon. A local browser rendered the docs page, and Qt decoded all seven ICO sizes from 16 to 256 pixels. The Windows suite passed 32 tests and reserved the cross-process clipboard case for isolated runners.
 
 ## Review rubric
 

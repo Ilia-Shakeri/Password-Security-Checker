@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Password Security Checker</title>
+  <link rel="icon" href="assets/favicon.ico" sizes="any">
+  <style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; background: #f4f7ed; color: #122c28; }
+    body { margin: 0; }
+    main { box-sizing: border-box; max-width: 46rem; margin: 0 auto; padding: clamp(2rem, 8vw, 6rem) 1.5rem; }
+    header { display: flex; gap: 1rem; align-items: center; }
+    header img { flex: 0 0 auto; }
+    h1 { margin: 0; font-size: clamp(1.8rem, 6vw, 3.1rem); line-height: 1.1; letter-spacing: -.035em; }
+    h2 { margin-top: 2rem; font-size: 1.25rem; }
+    p, li { line-height: 1.65; }
+    a { color: #194b3e; text-underline-offset: .16em; }
+    a:focus-visible { outline: .15rem solid #194b3e; outline-offset: .2rem; }
+    nav { display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <img src="assets/logo.png" alt="" width="64" height="64">
+      <h1>Password Security Checker</h1>
+    </header>
+    <p>Estimate password strength or make a new password in the desktop app. The meter works offline and checks common patterns in Persian, English, and other languages.</p>
+    <nav aria-label="Project links">
+      <a href="https://github.com/Ilia-Shakeri/Password-Security-Checker#run">Setup guide</a>
+      <a href="https://github.com/Ilia-Shakeri/Password-Security-Checker/blob/main/docs/ROADMAP.md">Upgrade and test log</a>
+    </nav>
+    <h2>Use the desktop app</h2>
+    <ul>
+      <li>Type or paste into the protected field. Press Enter to check it.</li>
+      <li>Pick <strong>Suggest Password</strong> for a fresh 20-character value.</li>
+      <li>Use <strong>Copy</strong> to send the value to the system clipboard.</li>
+      <li>Use <strong>Clear</strong> to empty the field, or Escape to mask it.</li>
+    </ul>
+  </main>
+</body>
+</html>

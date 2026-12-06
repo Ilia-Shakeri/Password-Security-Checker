@@ -106,6 +106,10 @@ class DesktopTests(unittest.TestCase):
         self.assertFalse(self.app.clear_button.isEnabled())
         self.assertEqual(self.app.status.text(), "Password cleared.")
 
+    def test_window_loads_the_project_icon(self):
+        self.assertFalse(self.app.windowIcon().isNull())
+        self.assertFalse(self.app.windowIcon().pixmap(32, 32).isNull())
+
     def test_copy_uses_exact_text_and_reports_a_failed_attempt(self):
         self.app.input_area.setText(" café شکوفه ")
         with patch.object(self.app, "_write_clipboard", side_effect=[False, True]) as clipboard_write:

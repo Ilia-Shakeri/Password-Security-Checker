@@ -44,13 +44,17 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-render-util0 libxkbcommon-x11-0
+          sudo apt-get install -y --no-install-recommends libegl1 libgl1 libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-render-util0 libxkbcommon-x11-0
       - name: Compile source and tests
         run: python -m compileall -q password_security_checker tests "Password Security Checker.py"
-      - name: Test with a virtual X11 display
-        if: runner.os == 'Linux'
+      - name: Test desktop and password behavior
+        shell: bash
         run: |
-          if output=$(xvfb-run -a python -m unittest discover -s tests -v 2>&1); then
+          command=(python -m unittest discover -s tests -v)
+          if [[ "$RUNNER_OS" == Linux ]]; then
+            command=(xvfb-run -a "${command[@]}")
+          fi
+          if output=$("${command[@]}" 2>&1); then
             printf '%s\n' "$output"
           else
             printf '%s\n' "$output"
@@ -61,6 +65,3 @@ jobs:
             printf '::error::%s\n' "$detail"
             exit 1
           fi
-      - name: Test with the native window system
-        if: runner.os != 'Linux'
-        run: python -m unittest discover -s tests -v
