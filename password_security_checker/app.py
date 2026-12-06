@@ -6,12 +6,21 @@ from pathlib import Path
 from queue import Empty, SimpleQueue
 from threading import Thread
 
-from PySide6.QtCore import Qt, QTimer, Signal
-from PySide6.QtGui import QAccessible, QAccessibleAnnouncementEvent, QClipboard, QIcon, QKeySequence, QShortcut
+from PySide6.QtCore import QRect, QSize, Qt, QTimer, Signal
+from PySide6.QtGui import (
+    QAccessible,
+    QAccessibleAnnouncementEvent,
+    QClipboard,
+    QFont,
+    QIcon,
+    QKeySequence,
+    QPainter,
+    QPalette,
+    QShortcut,
+)
 from PySide6.QtWidgets import (
     QApplication,
     QCheckBox,
-    QFormLayout,
     QGroupBox,
     QHBoxLayout,
     QLabel,
@@ -22,6 +31,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from .appearance import DARK, LIGHT, STRENGTH_EMOJI, StrengthMeter, action_icon
 from .core import SINGLE_LINE_MESSAGE, Assessment, assess_password, generate_password, has_unsupported_characters
 
 APP_TITLE = "Password Security Checker"
@@ -77,22 +87,44 @@ class PasswordInput(QLineEdit):
 class FeedbackLabel(QLabel):
     def __init__(self):
         super().__init__()
+        self._emoji = ""
         self.setWordWrap(True)
         self.setTextFormat(Qt.TextFormat.PlainText)
 
     def _fit_height(self):
-        self.setMinimumHeight(max(0, self.heightForWidth(self.width())))
+        self.setMinimumHeight(max(20 if self._emoji else 0, self.heightForWidth(self.width())))
 
     def setText(self, text):
         super().setText(text)
         self._fit_height()
 
     def clear(self):
+        if self._emoji:
+            self.decorate()
         self.setText("")
+
+    def decorate(self, emoji="", color=None):
+        self._emoji = emoji
+        self.setContentsMargins(26 if emoji else 0, 0, 0, 0)
+        self.setStyleSheet(f"color: {color};" if color else "")
+        self._fit_height()
+        self.update()
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
         self._fit_height()
+
+    def paintEvent(self, event):
+        super().paintEvent(event)
+        if self._emoji:
+            font = QFont()
+            font.setFamilies(["Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji"])
+            font.setPixelSize(16)
+            with QPainter(self) as painter:
+                painter.setFont(font)
+                painter.setPen(self.palette().color(QPalette.ColorRole.WindowText))
+                painter.drawText(QRect(0, 0, 22, max(20, self.fontMetrics().height())),
+                                 Qt.AlignmentFlag.AlignCenter, self._emoji)
 
 
 class PasswordSecurityChecker(QWidget):
@@ -100,15 +132,31 @@ class PasswordSecurityChecker(QWidget):
         super().__init__()
         self.setWindowTitle(APP_TITLE)
         self.setWindowIcon(QIcon(str(LOGO_PATH)))
-        self.setMinimumWidth(410)
+        self.setObjectName("checker")
+        self.setMinimumWidth(490)
+        dark_palette = self.palette().color(QPalette.ColorRole.Window).lightness() < 128
+        self.theme = DARK if dark_palette else LIGHT
         self._check_stale = False
         self._results = SimpleQueue()
         self._poll = QTimer(self, interval=20)
         self._poll.timeout.connect(self._receive_assessment)
 
         form = QVBoxLayout(self)
-        form.setContentsMargins(18, 18, 18, 18)
-        form.setSpacing(12)
+        form.setContentsMargins(22, 20, 22, 18)
+        form.setSpacing(11)
+
+        header = QHBoxLayout()
+        header.setSpacing(11)
+        brand = QLabel()
+        brand.setPixmap(self.windowIcon().pixmap(QSize(46, 46), self.devicePixelRatioF()))
+        heading = QVBoxLayout()
+        heading.setSpacing(1)
+        heading.addWidget(QLabel("Check a password", objectName="headline"))
+        heading.addWidget(QLabel("Checks stay on this device.", objectName="subtitle"))
+        header.addWidget(brand)
+        header.addLayout(heading, stretch=1)
+        form.addLayout(header)
+        form.addSpacing(5)
 
         self.input_area = PasswordInput()
         self.input_area.setAccessibleName("Password")
@@ -119,51 +167,70 @@ class PasswordSecurityChecker(QWidget):
         self.input_area.copy_requested.connect(self.use_copy_button)
         self.input_area.paste_requested.connect(self.paste_password)
         self.input_area.hide_requested.connect(self.hide_password)
-        input_label = QLabel("&Password")
+        input_label = QLabel("&Password", objectName="fieldLabel")
         input_label.setBuddy(self.input_area)
-        field = QFormLayout()
-        field.addRow(input_label, self.input_area)
+        field = QVBoxLayout()
+        field.setSpacing(5)
+        field.addWidget(input_label)
+        field.addWidget(self.input_area)
         form.addLayout(field)
 
         self.show_password = QCheckBox("Show password")
+        self.show_password.setIcon(action_icon("show", self.theme.ink, self.theme.disabled))
+        self.show_password.setIconSize(QSize(16, 16))
         self.show_password.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
         self.show_password.toggled.connect(self.toggle_password)
         form.addWidget(self.show_password)
         QShortcut(QKeySequence(Qt.Key.Key_Escape), self, activated=self.hide_password)
 
         actions = QHBoxLayout()
-        self.check_button = QPushButton("Check", clicked=self.check_password)
+        actions.setSpacing(7)
+        self.check_button = QPushButton("Check", objectName="checkButton", clicked=self.check_password)
         self.suggest_button = QPushButton("Suggest Password", clicked=self.suggest_password)
         self.copy_button = QPushButton("Copy", clicked=self.copy_password)
         self.copy_button.setAccessibleName("Copy password")
         self.clear_button = QPushButton("Clear", clicked=self.clear_password)
         self.clear_button.setAccessibleName("Clear password")
-        for button in (self.check_button, self.suggest_button, self.copy_button, self.clear_button):
+        for action, button in (("check", self.check_button), ("suggest", self.suggest_button),
+                               ("copy", self.copy_button), ("clear", self.clear_button)):
+            icon_color = self.theme.on_accent if action == "check" else self.theme.ink
+            button.setIcon(action_icon(action, icon_color, self.theme.disabled))
+            button.setIconSize(QSize(18, 18))
             button.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
             actions.addWidget(button)
         form.addLayout(actions)
 
-        feedback = QGroupBox("Strength estimate")
+        feedback = QGroupBox("Strength estimate", objectName="strengthPanel")
         feedback_layout = QVBoxLayout(feedback)
+        feedback_layout.setContentsMargins(15, 11, 15, 12)
+        feedback_layout.setSpacing(7)
         self.result = FeedbackLabel()
-        result_font = self.result.font()
-        result_font.setBold(True)
-        self.result.setFont(result_font)
+        self.result.setObjectName("result")
+        self.meter = StrengthMeter(self.theme)
         self.advice = FeedbackLabel()
+        self.advice.setObjectName("advice")
         feedback_layout.addWidget(self.result)
+        feedback_layout.addWidget(self.meter)
         feedback_layout.addWidget(self.advice)
         form.addWidget(feedback)
 
         self.status = FeedbackLabel()
         form.addWidget(self.status)
         form.addStretch()
+        self.setStyleSheet(self.theme.stylesheet())
         self.on_password_change()
         self.input_area.setFocus()
 
     def _announce(self, label, message):
         QAccessible.updateAccessibility(QAccessibleAnnouncementEvent(label, message))
 
-    def _set_status(self, message):
+    def _set_status(self, message, *, kind="info"):
+        emoji, color = {
+            "info": ("💡", self.theme.muted),
+            "success": ("✅", self.theme.strength[4]),
+            "warning": ("⚠️", self.theme.strength[1]),
+        }[kind]
+        self.status.decorate(emoji, color)
         self.status.setText(message)
         self._announce(self.status, message)
 
@@ -173,6 +240,7 @@ class PasswordSecurityChecker(QWidget):
         self.copy_button.setEnabled(has_password)
         self.clear_button.setEnabled(has_password)
         self.result.clear()
+        self.meter.set_score(None)
         self.advice.setText("Ready to check." if has_password else "Enter or suggest a password.")
         self.status.clear()
         if not has_password:
@@ -189,6 +257,7 @@ class PasswordSecurityChecker(QWidget):
             return
         self._check_stale = False
         self.result.clear()
+        self.meter.set_score(None)
         self.advice.setText("Checking…")
         self.status.clear()
 
@@ -207,7 +276,10 @@ class PasswordSecurityChecker(QWidget):
         self._poll.stop()
         if self._check_stale:
             return
+        self.meter.set_score(assessment.score)
         self.result.setText(assessment.label)
+        if assessment.score is not None:
+            self.result.decorate(STRENGTH_EMOJI[assessment.score], self.theme.strength[assessment.score])
         self.advice.setText(assessment.advice)
         message = f"Strength estimate. {assessment.label}. {assessment.advice}" if assessment.label else assessment.advice
         self._announce(self.advice, message.strip())
@@ -218,12 +290,12 @@ class PasswordSecurityChecker(QWidget):
         try:
             suggestion = generate_password()
         except (OSError, NotImplementedError):
-            self._set_status("Secure random source unavailable. Try again.")
+            self._set_status("Secure random source unavailable. Try again.", kind="warning")
             return
         self.hide_password()
         self.input_area.setText(suggestion)
         self.check_password()
-        self._set_status("New password ready.")
+        self._set_status("New password ready.", kind="success")
 
     def use_copy_button(self):
         if self.input_area.text():
@@ -240,9 +312,9 @@ class PasswordSecurityChecker(QWidget):
     def paste_password(self, mode=QClipboard.Mode.Clipboard):
         text = self._read_clipboard(mode)
         if not text:
-            self._set_status("The clipboard has no readable text.")
+            self._set_status("The clipboard has no readable text.", kind="warning")
         elif has_unsupported_characters(text):
-            self._set_status(SINGLE_LINE_MESSAGE)
+            self._set_status(SINGLE_LINE_MESSAGE, kind="warning")
         else:
             self.input_area.insert(text)
 
@@ -251,16 +323,16 @@ class PasswordSecurityChecker(QWidget):
         if not password:
             return
         if has_unsupported_characters(password):
-            self._set_status(SINGLE_LINE_MESSAGE)
+            self._set_status(SINGLE_LINE_MESSAGE, kind="warning")
         elif self._write_clipboard(password):
-            self._set_status("Password copied to the system clipboard.")
+            self._set_status("Password copied to the system clipboard.", kind="success")
         else:
-            self._set_status("Clipboard unavailable. Try Copy again.")
+            self._set_status("Clipboard unavailable. Try Copy again.", kind="warning")
 
     def clear_password(self):
         self.input_area.clear()
         self.input_area.setFocus()
-        self._set_status("Password cleared.")
+        self._set_status("Password cleared.", kind="success")
 
     def closeEvent(self, event):
         self._poll.stop()

@@ -117,6 +117,17 @@ The repo stores the EXE and the two runtime source archives through Git LFS. The
 
 Follow-up review scored **98/100 (9.8/10)**. The extra dictionaries cover common words in the listed languages. Orca speech was tested on Ubuntu X11, and Windows UI Automation checked the packaged app.
 
+### Step 9. Desktop and README polish
+
+Light and dark palettes give the five strength levels distinct colors, labels, and emoji. The meter updates with the current result. The action buttons have drawn icons and keep their text and spoken names. The README now leads with the EXE download, checksum, and an app preview.
+
+- [Status text]: The first pass clipped the emoji. The label needed more height.
+- [Controls]: The light and dark borders fell short in the first two passes. The hover fill made the dark border faint.
+
+The final palette checks measured at least 5.83:1 for text and 3.05:1 for the tested control borders. Windows previews showed the full text and emoji in both themes. Orca passed all 13 speech checks, and all 34 tests passed in the isolated Linux session with the system clipboard enabled. Windows passed 33 locally and reserved the clipboard case for an isolated runner.
+
+The rebuilt Windows x64 file opened on Windows 11. The native test checked its icon, masked field, Persian result, and checksum, and Authenticode reported `NotSigned`. The review rose from 8.8 to 8.9 to **9.8/10 (98/100)**.
+
 ## Review rubric
 
 | Area | Points | Evidence |

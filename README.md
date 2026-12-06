@@ -1,33 +1,54 @@
-# Password Security Checker
+<p align="center">
+  <img src="docs/assets/logo.png" width="80" height="80" alt="">
+</p>
+<h1 align="center">Password Security Checker</h1>
+<p align="center">Check password strength or generate a new password. Everything runs on your device.</p>
 
-<img src="docs/assets/logo.png" width="72" height="72" alt="Password Security Checker mark">
-
-Check how easy a password may be to guess, or generate a new one. The app works offline after setup.
+[![Checks](https://github.com/Ilia-Shakeri/Password-Security-Checker/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/Ilia-Shakeri/Password-Security-Checker/actions/workflows/checks.yml) [![MIT license](https://img.shields.io/badge/license-MIT-205846)](LICENSE)
 
 ## Download for Windows
 
-[Download the unsigned Windows x64 EXE](https://media.githubusercontent.com/media/Ilia-Shakeri/Password-Security-Checker/main/release/Password-Security-Checker.exe) · [SHA-256](release/Password-Security-Checker.exe.sha256) · [Build and licenses](packaging/README.md)
+**[Download Password Security Checker (.exe)](https://media.githubusercontent.com/media/Ilia-Shakeri/Password-Security-Checker/main/release/Password-Security-Checker.exe)** · [SHA-256 checksum](release/Password-Security-Checker.exe.sha256)
 
-The portable EXE runs without a separate Python install. The build was tested on Windows 11. To check a download in PowerShell, run `Get-FileHash .\Password-Security-Checker.exe -Algorithm SHA256` and compare the hash with the checksum file.
+This portable, unsigned Windows x64 build was tested on Windows 11. It includes Python and Qt. To verify the download, run this command next to the file and compare the hash with the checksum above.
+
+```powershell
+Get-FileHash .\Password-Security-Checker.exe -Algorithm SHA256
+```
+
+<img src="docs/assets/app-preview.png" width="620" alt="Password Security Checker showing a masked password, four labeled action buttons, and a Very strong strength result">
+
+## What it does
+
+- **Estimates strength offline.** The colored meter pairs its five levels with text and emoji. It checks up to 72 characters, including spaces and Unicode.
+- **Checks patterns across languages.** The [zxcvbn meter](https://github.com/dwolfhub/zxcvbn-python) and curated word lists cover English, Persian, Arabic, Urdu, Spanish, French, German, Russian, Turkish, Portuguese, Hindi, Chinese, Japanese, and Korean. The meter compares Persian and Arabic digits, common letter variants, and half-spaces. The clipboard keeps the text you entered.
+- **Makes secure random suggestions.** Each suggestion has 20 characters, with uppercase and lowercase letters, digits, and symbols.
+- **Works by keyboard and screen reader.** The app masks input by default. Orca on Ubuntu X11 read the protected field, controls, strength result, and status messages.
+
+Strength is an estimate based on known patterns. Passwords are processed in memory. Breach status stays unknown.
+
+## Use the app
+
+| Action | Control |
+| --- | --- |
+| Check the current value | **Check**, or **Enter** in the field |
+| Fill the field with a new password | **Suggest Password** |
+| Reveal or mask the value | **Show password**, or **Escape** to mask |
+| Move through the controls | **Tab** and **Shift+Tab**. **Alt+P** focuses the field |
+| Copy or clear the value | **Copy** or **Clear** |
+
+Use your platform’s usual Paste shortcut. Clipboard paste, Copy, and Check reject line breaks and control characters. Clipboard history and clipboard managers may retain copies. On X11, keep the app open until you paste if no clipboard manager is running.
 
 ## Run
 
-Use Python 3.11 through 3.14. Setup installs the hash-pinned Qt runtime.
-
-On Ubuntu 24.04 with X11, install the system libraries first.
-
-```sh
-sudo apt-get install python3-venv libegl1 libgl1 libx11-xcb1 libxcb-cursor0 \
-  libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 \
-  libxcb-shape0 libxcb-sync1 libxcb-util1 libxcb-xfixes0 libxkbcommon-x11-0
-```
+Run from source with Python 3.11 through 3.14. Start from a desktop session. Setup installs the hash-pinned Qt runtime.
 
 ```sh
 git clone https://github.com/Ilia-Shakeri/Password-Security-Checker.git
 cd Password-Security-Checker
 ```
 
-Windows PowerShell
+**Windows PowerShell**
 
 ```powershell
 python -m venv .venv
@@ -35,7 +56,15 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m password_security_checker
 ```
 
-macOS and Linux
+**Ubuntu 24.04 with X11** needs these system libraries before the Python setup.
+
+```sh
+sudo apt-get install python3-venv libegl1 libgl1 libx11-xcb1 libxcb-cursor0 \
+  libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 \
+  libxcb-shape0 libxcb-sync1 libxcb-util1 libxcb-xfixes0 libxkbcommon-x11-0
+```
+
+**macOS and Linux**
 
 ```sh
 python3 -m venv .venv
@@ -43,38 +72,12 @@ python3 -m venv .venv
 .venv/bin/python -m password_security_checker
 ```
 
-You can also run `"Password Security Checker.py"` with the same virtual environment's Python.
+The original `"Password Security Checker.py"` launcher also works with the virtual environment’s Python. If startup reports missing dependencies, repeat the install command with the Python used to launch the app.
 
-## Check and generate
+## Test and build
 
-- **Check** or **Enter** estimates how easy the text may be to guess. The local [zxcvbn meter](https://github.com/dwolfhub/zxcvbn-python) checks common patterns and scores up to 72 characters, including spaces and Unicode. It compares some look-alike forms and invisible marks for scoring while keeping your input intact.
-- **Suggest Password** fills the masked field with a 20-character password and checks it. Each suggestion uses the system's secure random source and includes lowercase and uppercase letters, digits and symbols.
-- **Show password** reveals the field. Clear the box or press **Escape** to mask it again. **Tab** moves through the controls. **Alt+P** focuses the field.
-- **Copy** writes single-line text to the system clipboard. Paste into the field with your usual shortcut. Clipboard paste, Copy, and Check reject line breaks and control characters.
-- **Clear** empties the field, removes its result and returns focus to the field.
+With the virtual environment active, run `python -m unittest discover -s tests -v`. The hosted suite runs on Windows, macOS, and Linux. For headless Linux with X11, prefix the command with `xvfb-run -a`. Set `CHECKER_TEST_SYSTEM_CLIPBOARD=1` only in a test session where replacing the clipboard with sample text is safe.
 
-System clipboard history and clipboard managers may keep copies. On Linux with X11, a clipboard manager can keep the copied text available after the app closes.
+The [Orca smoke test](tests/accessibility/orca_smoke.py) runs in a private X11 session. It needs Orca, Speech Dispatcher with its dummy module, D-Bus, AT-SPI, Xvfb, Openbox, xdotool, and xclip. Run it with `.venv/bin/python tests/accessibility/orca_smoke.py`.
 
-The offline meter checks English and common words, names, and phrases in Persian, Arabic, Urdu, Spanish, French, German, Russian, Turkish, Portuguese, Hindi, Chinese, Japanese, and Korean. It handles Persian and Arabic digits, Arabic and Persian letter variants, and half-spaces in its comparison. It can still miss local words, names and phrases. Password checks run in memory. Breach status stays unknown.
-
-If startup reports missing dependencies, repeat the install command with the same Python used to run the app. Start from a desktop session to open the window.
-
-## Screen reader
-
-Orca on Ubuntu 24.04 X11 read the protected field, keyboard controls, validation, strength, and action confirmations. The masked test samples stayed out of its speech. The [Orca test](tests/accessibility/orca_smoke.py) runs against a private X11 session with synthetic input. It needs Orca, Speech Dispatcher with its dummy module, D-Bus, AT-SPI, Xvfb, Openbox, xdotool, and xclip.
-
-```sh
-.venv/bin/python tests/accessibility/orca_smoke.py
-```
-
-## Test
-
-```powershell
-.\.venv\Scripts\python.exe -m unittest discover -s tests -v
-```
-
-On macOS or Linux, use `.venv/bin/python -m unittest discover -s tests -v`. On headless Linux, use `xvfb-run -a` for tests against an X11 display.
-
-The system clipboard test runs on GitHub Actions. To run it locally with a disposable display or test session, set `CHECKER_TEST_SYSTEM_CLIPBOARD=1`. It replaces the current clipboard contents with sample text.
-
-[Docs page](docs/index.html) · [CI runs](https://github.com/Ilia-Shakeri/Password-Security-Checker/actions/workflows/checks.yml) · [Upgrade roadmap and test log](docs/ROADMAP.md) · [MIT license](LICENSE)
+[Windows build guide and runtime sources](packaging/README.md) · [Roadmap and test log](docs/ROADMAP.md) · [Docs page](docs/index.html) · [MIT license](LICENSE)

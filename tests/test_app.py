@@ -49,8 +49,10 @@ class DesktopTests(unittest.TestCase):
         QTest.keyClick(self.app.input_area, Qt.Key.Key_Return)
         self.wait_for_check()
         self.assertEqual(self.app.result.text(), "Weak")
+        self.assertEqual(self.app.meter.score, 1)
         self.app.input_area.insert("x")
         self.assertEqual(self.app.result.text(), "")
+        self.assertIsNone(self.app.meter.score)
         self.assertEqual(self.app.advice.text(), "Ready to check.")
 
     def test_check_empty_and_over_limit_text(self):
@@ -109,6 +111,14 @@ class DesktopTests(unittest.TestCase):
     def test_window_loads_the_project_icon(self):
         self.assertFalse(self.app.windowIcon().isNull())
         self.assertFalse(self.app.windowIcon().pixmap(32, 32).isNull())
+
+    def test_action_icons_keep_text_labels(self):
+        for label, button in (("Check", self.app.check_button), ("Suggest Password", self.app.suggest_button),
+                              ("Copy password", self.app.copy_button), ("Clear password", self.app.clear_button)):
+            with self.subTest(button=label):
+                self.assertFalse(button.icon().pixmap(button.iconSize()).isNull())
+                interface = QAccessible.queryAccessibleInterface(button)
+                self.assertEqual(interface.text(QAccessible.Text.Name), label)
 
     def test_copy_uses_exact_text_and_reports_a_failed_attempt(self):
         self.app.input_area.setText(" café شکوفه ")
