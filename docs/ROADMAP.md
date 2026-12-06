@@ -169,6 +169,21 @@ The build pins CPython 3.14.10 and checks the DLL inside the EXE against the off
 
 GitHub Actions now builds the unsigned x64 EXE from the pinned runtime and opens it with Windows UI Automation. On a release tag, the same job also checks the exact tracked EXE and SHA-256 pair. The updated smoke test passed locally, including the Persian keyboard rating and advice, and the workflow passed actionlint.
 
+### Step 16. Release and final review
+
+All six hosted jobs passed on the v1.0.1 tag. The Windows job built a fresh package, then checked and opened the exact tagged EXE. All 38 tests and 13 real Orca speech checks also passed in private X11. [Tagged checks](https://github.com/Ilia-Shakeri/Password-Security-Checker/actions/runs/47653564657)
+
+The public v1.0.1 downloads and the latest-release links in the README and docs page returned the same files as the tag. The downloaded EXE matched SHA-256 `bd96c4ad72698a6a3fac29078741a860639d715e9345453c2074e2fca22c8783`, opened on Windows 11, and reported `NotSigned`. [Published release](https://github.com/Ilia-Shakeri/Password-Security-Checker/releases/tag/v1.0.1)
+
+Final review scored **97/100 (9.7/10)**. The meter still relies on known patterns, and spoken screen-reader coverage is limited to the real Orca check on X11. Windows coverage includes the native accessibility API.
+
+| Area | Score |
+| --- | --- |
+| Password behavior and privacy | 29/30 |
+| Desktop behavior | 24/25 |
+| Regression tests and CI | 29/30 |
+| Docs and maintainability | 15/15 |
+
 ## Review rubric
 
 | Area | Points | Evidence |
