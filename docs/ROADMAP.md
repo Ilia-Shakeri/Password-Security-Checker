@@ -105,6 +105,18 @@ The workflow and source setup now include the XCB libraries linked by the workin
 
 The password field now handles Escape directly as well as through the window shortcut. Both Linux and both Windows jobs passed in the run that showed this Mac issue. [Hosted run](https://github.com/Ilia-Shakeri/Password-Security-Checker/actions/runs/47635083725)
 
+The next hosted run passed on Windows, macOS, and Linux at `0ce8d03`. Orca also passed all 13 speech checks again after the Escape fix. [Passing hosted run](https://github.com/Ilia-Shakeri/Password-Security-Checker/actions/runs/47635442369)
+
+### Step 8. Windows EXE
+
+- [Windows build]: The first bundle picked up host libraries. It could not start.
+
+The build now limits DLLs to the Python and Qt environments and uses Windows' own ICU runtime. The Windows 11 x64 smoke test opened the final EXE with a clean path. It read the protected field via Windows UI Automation and confirmed the expected Persian score. The EXE contains all seven icon sizes and the exact app logo. Authenticode reported `NotSigned`. [EXE hash](../release/Password-Security-Checker.exe.sha256) · [Build and dependency sources](../packaging/README.md)
+
+The repo stores the EXE and the two runtime source archives through Git LFS. Their SHA-256 values match the tested EXE and the upstream archives.
+
+Follow-up review scored **98/100 (9.8/10)**. The extra dictionaries cover common words in the listed languages. Orca speech was tested on Ubuntu X11, and Windows UI Automation checked the packaged app.
+
 ## Review rubric
 
 | Area | Points | Evidence |

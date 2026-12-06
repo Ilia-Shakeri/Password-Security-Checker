@@ -4,6 +4,12 @@
 
 Check how easy a password may be to guess, or generate a new one. The app works offline after setup.
 
+## Download for Windows
+
+[Download the unsigned Windows x64 EXE](https://media.githubusercontent.com/media/Ilia-Shakeri/Password-Security-Checker/main/release/Password-Security-Checker.exe) · [SHA-256](release/Password-Security-Checker.exe.sha256) · [Build and licenses](packaging/README.md)
+
+The portable EXE runs without a separate Python install. The build was tested on Windows 11. To check a download in PowerShell, run `Get-FileHash .\Password-Security-Checker.exe -Algorithm SHA256` and compare the hash with the checksum file.
+
 ## Run
 
 Use Python 3.11 through 3.14. Setup installs the hash-pinned Qt runtime.
