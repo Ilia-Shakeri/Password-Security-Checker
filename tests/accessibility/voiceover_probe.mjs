@@ -53,7 +53,9 @@ send(native_app, objc.sel_registerName(b"setActivationPolicy:"), 0)
 send(native_app, objc.sel_registerName(b"activateIgnoringOtherApps:"), 1)
 window = PasswordSecurityChecker()
 window.input_area.setText("${fixture}")
-window.show_password.toggled.connect(lambda visible: print("VISIBLE", visible, flush=True))
+window.show_password.toggled.connect(lambda visible: print(
+    "VISIBLE", visible, "MASKED", window.input_area.displayText() != window.input_area.text(), flush=True
+))
 app.focusChanged.connect(lambda before, current: print("FOCUS", current.objectName() if current else "", flush=True))
 window.show()
 window.raise_()
@@ -73,9 +75,9 @@ app.exec()
   });
   await speech("eye button label", /show password/i, () => voiceOver.press("Tab"));
   await voiceOver.press("Space");
-  await waitFor("button action", () => appOutput.includes("VISIBLE True"));
+  await waitFor("button action with protected edit", () => appOutput.includes("VISIBLE True MASKED True"));
   await voiceOver.press("Escape");
-  await waitFor("escape remasking", () => appOutput.includes("VISIBLE False"));
+  await waitFor("escape remasking", () => appOutput.includes("VISIBLE False MASKED True"));
   console.log("PASS VoiceOver eye activation and Escape remasking");
   await speech("Check button", /check.*button|button.*check/i, () => voiceOver.press("Tab"));
   await speech("strength feedback", /strength estimate|very weak|weak|fair|strong/i, () => voiceOver.press("Space"));

@@ -52,6 +52,8 @@ class Theme:
                 padding: 0 6px; min-height: 32px; font-size: 15px;
                 selection-background-color: {self.accent}; selection-color: {self.on_accent};
             }}
+            QScrollArea#passwordPreviewArea, QLabel#passwordPreview {{ background: transparent; }}
+            QLabel#passwordPreview {{ font-size: 15px; }}
             QToolButton#passwordVisibility {{
                 background: transparent; border: 2px solid transparent; border-radius: 6px;
             }}

@@ -197,22 +197,21 @@ class PasswordSecurityChecker(QWidget):
         row.setSpacing(2)
         self._field_pages = QStackedLayout()
         self._field_pages.addWidget(self.input_area)
-        self._preview = None
-        if QApplication.clipboard().supportsSelection():
-            # Keep the editable field masked where Qt copies visible selections automatically.
-            self._preview = QLabel()
-            self._preview.setTextFormat(Qt.TextFormat.PlainText)
-            self._preview.setTextInteractionFlags(Qt.TextInteractionFlag.NoTextInteraction)
-            self._preview.setMargin(6)
-            preview_area = QScrollArea()
-            preview_area.setFrameShape(QFrame.Shape.NoFrame)
-            preview_area.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-            preview_area.setWidgetResizable(True)
-            preview_area.setWidget(self._preview)
-            preview_area.setFixedHeight(
-                self.input_area.sizeHint().height() + preview_area.horizontalScrollBar().sizeHint().height()
-            )
-            self._field_pages.addWidget(preview_area)
+        # Keep the edit protected while readers finish querying it after focus changes.
+        self._preview = QLabel(objectName="passwordPreview")
+        self._preview.setTextFormat(Qt.TextFormat.PlainText)
+        self._preview.setTextInteractionFlags(Qt.TextInteractionFlag.NoTextInteraction)
+        self._preview.setMargin(8)
+        self._preview_area = QScrollArea(objectName="passwordPreviewArea")
+        self._preview_area.setFrameShape(QFrame.Shape.NoFrame)
+        self._preview_area.viewport().setAutoFillBackground(False)
+        self._preview_area.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self._preview_area.setWidgetResizable(True)
+        self._preview_area.setWidget(self._preview)
+        self._preview_area.setFixedHeight(
+            self.input_area.sizeHint().height() + self._preview_area.horizontalScrollBar().sizeHint().height()
+        )
+        self._field_pages.addWidget(self._preview_area)
         row.addLayout(self._field_pages, stretch=1)
         self.show_password = QToolButton(objectName="passwordVisibility")
         self.show_password.setCheckable(True)
@@ -294,24 +293,19 @@ class PasswordSecurityChecker(QWidget):
         self.status.clear()
         if not has_password:
             self.hide_password()
-        elif self._preview is not None and self.show_password.isChecked():
+        elif self.show_password.isChecked():
             self._preview.setText(self.input_area.text())
 
     def toggle_password(self, show):
         self.show_password.setIcon(self._visibility_icons[show])
         self.show_password.setToolTip("Hide password" if show else "Show password")
-        if self._preview is None:
-            self.input_area.setEchoMode(QLineEdit.EchoMode.Normal if show else QLineEdit.EchoMode.Password)
-            return
-
         if show:
             self._preview.setText(self.input_area.text())
             if self.input_area.hasFocus():
                 self.show_password.setFocus()
-            self._field_pages.setCurrentIndex(1)
+            self._field_pages.setCurrentWidget(self._preview_area)
         else:
-            preview_area = self._field_pages.currentWidget()
-            restore_focus = preview_area.hasFocus() or preview_area.isAncestorOf(self.focusWidget())
+            restore_focus = self._preview_area.hasFocus() or self._preview_area.isAncestorOf(self.focusWidget())
             self._preview.clear()
             self._field_pages.setCurrentWidget(self.input_area)
             if restore_focus:
