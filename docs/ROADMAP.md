@@ -32,6 +32,10 @@ Inputs under 15 characters can score up to Fair. The 72-character limit follows 
 
 All 19 tests passed on Windows and Tk 8.6.15. The desktop tests opened real Tk windows and exercised both launchers, the focus order, Enter and Escape, input edits, Show and Hide, Clear, native paste, and copy failures. Clipboard tests at this step used sample data and a test clipboard source to preserve the desktop clipboard. The native theme supplies font, color, and focus styles, and the estimate uses text labels.
 
+## Step 3. Test gates and docs
+
+A fresh Windows source copy and virtual environment passed the documented install, `pip check`, and 19 tests. The system clipboard test was reserved for the isolated runners. Local compilation also passed. The GitHub Actions matrix covers Python 3.11 through 3.14 on Linux, Windows, and macOS. It requires Tk, runs the native clipboard test, and compiles both launchers. Each action is pinned to its release commit.
+
 ## Review rubric
 
 | Area | Points | Evidence |

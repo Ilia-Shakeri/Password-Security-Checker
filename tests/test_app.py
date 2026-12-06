@@ -1,5 +1,8 @@
 import os
 import runpy
+import subprocess
+import sys
+import time
 import tkinter as tk
 import unittest
 from pathlib import Path
@@ -132,6 +135,36 @@ class DesktopTests(unittest.TestCase):
         )
         for current, following in zip(order, order[1:] + order[:1]):
             self.assertIs(current.tk_focusNext(), following)
+
+    @unittest.skipUnless(os.environ.get("CHECKER_TEST_SYSTEM_CLIPBOARD") == "1", "Needs an isolated clipboard.")
+    def test_copy_reaches_another_process_and_paste_reads_it_back(self):
+        text = " café شکوفه 🌷 "
+        self.app.password.set(text)
+        self.app.copy_button.invoke()
+        self.assertIn("copied", self.app.status.get())
+
+        read_clipboard = (
+            "import sys, tkinter; root = tkinter.Tk(); root.withdraw(); "
+            "sys.stdout.buffer.write(root.clipboard_get().encode('utf-8')); root.destroy()"
+        )
+        with subprocess.Popen(
+            [sys.executable, "-c", read_clipboard], stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+        ) as reader:
+            deadline = time.monotonic() + 10
+            # X11 sends selection requests to the process that owns the clipboard.
+            while reader.poll() is None and time.monotonic() < deadline:
+                self.window.update()
+                time.sleep(0.02)
+            if reader.poll() is None:
+                reader.kill()
+                self.fail("Timed out reading the clipboard from a second process.")
+            output, error = reader.communicate()
+        self.assertEqual(reader.returncode, 0, error.decode("utf-8", errors="replace"))
+        self.assertEqual(output.decode("utf-8"), text)
+
+        self.app.clear_button.invoke()
+        self.app.input_area.event_generate("<<Paste>>")
+        self.assertEqual(self.app.password.get(), text)
 
 
 class LauncherTests(unittest.TestCase):

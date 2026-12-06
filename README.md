@@ -4,16 +4,30 @@ Check how easy a password may be to guess, or generate a new one. The Tkinter ap
 
 ## Run
 
-Install Python with Tkinter. Run `python -m tkinter` to check that Tk opens a window. On Linux, install the Tk package for your Python interpreter if that check fails.
+Use Python 3.11 through 3.14 with Tkinter. Run `python -m tkinter` on Windows or `python3 -m tkinter` on macOS or Linux to check that Tk opens a window. On Debian or Ubuntu, the system Python uses the `python3-tk` and `python3-venv` packages.
 
 ```sh
 git clone https://github.com/Ilia-Shakeri/Password-Security-Checker.git
 cd Password-Security-Checker
-python -m pip install --require-hashes -r requirements.txt
-python -m password_security_checker
 ```
 
-The original `python "Password Security Checker.py"` command also works.
+Windows PowerShell
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --require-hashes -r requirements.txt
+.\.venv\Scripts\python.exe -m password_security_checker
+```
+
+macOS and Linux
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install --require-hashes -r requirements.txt
+.venv/bin/python -m password_security_checker
+```
+
+You can also run `"Password Security Checker.py"` with the same virtual environment's Python.
 
 ## Check and generate
 
@@ -29,8 +43,12 @@ The meter uses a dictionary focused on English. It can miss local words, persona
 
 ## Test
 
-```sh
-python -m unittest discover -s tests -v
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-[Upgrade roadmap and test log](docs/ROADMAP.md) · [MIT license](LICENSE)
+On macOS or Linux, use `.venv/bin/python -m unittest discover -s tests -v`. The Tk tests need a display. On headless Linux, run the command with `xvfb-run -a`.
+
+The system clipboard test runs on GitHub Actions. To run it locally with a disposable display or test session, set `CHECKER_TEST_SYSTEM_CLIPBOARD=1`. It replaces the current clipboard contents with sample text.
+
+[CI runs](https://github.com/Ilia-Shakeri/Password-Security-Checker/actions/workflows/checks.yml) · [Upgrade roadmap and test log](docs/ROADMAP.md) · [MIT license](LICENSE)
