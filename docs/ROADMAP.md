@@ -28,6 +28,10 @@ Nine core tests passed on Python 3.14.5. Both launch commands showed a real Tk w
 
 Inputs under 15 characters can score up to Fair. The 72-character limit follows the [meter's documented bound](https://github.com/dwolfhub/zxcvbn-python#usage). Longer inputs get a message and no estimate. The generator draws a whole candidate with `secrets.choice` and retries when a character group is missing.
 
+## Step 2. Desktop flow
+
+All 19 tests passed on Windows and Tk 8.6.15. The desktop tests opened real Tk windows and exercised both launchers, the focus order, Enter and Escape, input edits, Show and Hide, Clear, native paste, and copy failures. Clipboard tests at this step used sample data and a test clipboard source to preserve the desktop clipboard. The native theme supplies font, color, and focus styles, and the estimate uses text labels.
+
 ## Review rubric
 
 | Area | Points | Evidence |
