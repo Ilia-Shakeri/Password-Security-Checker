@@ -5,6 +5,6 @@ and Shiboken6 6.12.1. It contains unmodified libraries from their public wheels.
 The project repository provides the corresponding source archives and rebuild instructions.
 https://github.com/Ilia-Shakeri/Password-Security-Checker/tree/main/packaging
 
-The executable also uses CPython 3.14.5 and its OpenSSL runtime, zxcvbn 4.5.0,
+The executable also uses CPython 3.14.10, zxcvbn 4.5.0,
 the PyInstaller bootloader, and the Microsoft Visual C++ runtime libraries supplied
 with Python and the Qt wheels. See the accompanying license texts.

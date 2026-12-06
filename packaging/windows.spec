@@ -8,15 +8,16 @@ analysis = Analysis(
     datas=[
         (str(root / "docs/assets/logo.png"), "docs/assets"),
         (str(root / "LICENSE"), "licenses"),
-        (str(root / "packaging/licenses/*.txt"), "licenses"),
+        *((str(path), "licenses") for path in sorted((root / "packaging/licenses").glob("*.txt"))
+          if path.name != "OpenSSL.txt"),
     ],
-    excludes=["tkinter"],
+    excludes=["tkinter", "ssl", "_ssl", "_hashlib"],
 )
 
 qt_modules = {"qt6core.dll", "qt6gui.dll", "qt6widgets.dll", "qt6network.dll", "qt6opengl.dll"}
 qt_plugins = {"qwindows.dll", "qmodernwindowsstyle.dll"}
 system_libraries = {"icu.dll", "icuin.dll", "icuuc.dll", "ucrtbase.dll"}
-unused_libraries = {"opengl32sw.dll", "libcrypto-3-x64.dll", "libssl-3-x64.dll"}
+unused_libraries = {"opengl32sw.dll"}
 python_roots = {Path(sys.prefix).resolve(), Path(sys.base_prefix).resolve()}
 
 
@@ -26,7 +27,9 @@ def desktop_binary(entry):
         return path.name in qt_modules
     if "pyside6" in path.parts and "plugins" in path.parts:
         return path.name in qt_plugins
-    return path.name not in system_libraries | unused_libraries and not path.name.startswith("api-ms-win-")
+    return path.name not in system_libraries | unused_libraries and not path.name.startswith(
+        ("api-ms-win-", "libcrypto", "libssl")
+    )
 
 
 analysis.binaries = [entry for entry in analysis.binaries if desktop_binary(entry)]

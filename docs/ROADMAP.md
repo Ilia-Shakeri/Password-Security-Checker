@@ -161,6 +161,10 @@ The meter maps the standard Persian letter keys onto the same physical QWERTY po
 
 Paste checks the field's UTF-16 limit before changing the text. The review found that the X11 middle-click release could also bypass the app's checks, so it now uses the same paste handler once. The new tests cover an exact fit, an overflow with a selected range, and middle-click paste. All 38 tests and 13 Orca speech checks passed in private X11. Windows passed 35 tests and skipped the three platform or clipboard cases.
 
+### Step 14. Windows runtime
+
+The build pins CPython 3.14.10 and checks the DLL inside the EXE against the official build runtime. The offline EXE no longer bundles the OpenSSL DLLs and optional Python bindings. The guard rejected both the old interpreter and the v1.0.0 binary. The new unsigned candidate passed the runtime and SHA-256 checks, launched on Windows 11, and passed the desktop smoke test. [Windows build guide](../packaging/README.md)
+
 ## Review rubric
 
 | Area | Points | Evidence |
