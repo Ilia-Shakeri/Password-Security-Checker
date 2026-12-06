@@ -184,6 +184,16 @@ Final review scored **97/100 (9.7/10)**. The meter still relies on known pattern
 | Regression tests and CI | 29/30 |
 | Docs and maintainability | 15/15 |
 
+### Step 17. Eye button and live screen readers
+
+The eye sits inside the password field. It has no visible text and keeps the spoken name “Show password.” The crossed-out eye, tooltip, and checked state mark the visible preview. Tab and Space operate the button. Escape closes the preview. The README screenshot comes from the current Windows Qt app with a masked test password.
+
+During a reveal test, NVDA spoke the test value in an announcement that still identified the field as protected. The edit now stays masked throughout reveal. A separate, read-only preview shows the value and clears it when the eye is toggled off. Two final NVDA 2026.3.2 runs on Windows 11 spoke the protected field, both eye states, and the strength result without speaking the test value.
+
+VoiceOver on macOS 15.8.2 spoke the secure field, the eye label and both states, the Check button, and the strength result. Escape remasked the preview. Orca passed 13 speech checks and all 39 tests passed in the isolated Ubuntu X11 session. The rebuilt local unsigned EXE passed the Windows smoke test, including the preview and protected edit. [VoiceOver run](https://github.com/Ilia-Shakeri/Password-Security-Checker/actions/runs/47657074977)
+
+The final review scored **98/100**. The meter's pattern coverage is limited and the live speech tests run outside the regular CI matrix.
+
 ## Review rubric
 
 | Area | Points | Evidence |

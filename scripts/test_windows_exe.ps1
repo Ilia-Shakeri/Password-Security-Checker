@@ -88,11 +88,14 @@ try {
     }
 
     $toggle = $show.GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern)
-    $toggle.Toggle()
-    $input = Find-Control $window 'Password' $edit
     # Standard Persian top-row keys followed by local digits and a symbol.
     $sample = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('2LbYtdir2YLZgdi62LnZh9iu2K3YrNqG27Hbstuz27Qh'))
     $input.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).SetValue($sample)
+    $toggle.Toggle()
+    $preview = Find-Control $window $sample ([Windows.Automation.ControlType]::Text)
+    if (-not $preview -or $preview.Current.IsOffscreen -or -not $input.Current.IsPassword) {
+        throw 'The eye did not show a read-only preview while keeping the edit protected.'
+    }
     $toggle.Toggle()
     $check.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
 

@@ -35,8 +35,10 @@ class DesktopTests(unittest.TestCase):
         self.addCleanup(self.app.close)
         self.app.show()
         self.app.activateWindow()
-        self.app.input_area.setFocus()
         self.application.processEvents()
+        # Qt's synthetic key events need an active test window even on a hosted desktop.
+        self.application.setActiveWindow(self.app)
+        self.app.input_area.setFocus()
 
     def wait_for_check(self):
         deadline = time.monotonic() + 10
@@ -72,16 +74,42 @@ class DesktopTests(unittest.TestCase):
         self.app.show_password.click()
         interface = QAccessible.queryAccessibleInterface(self.app.input_area)
         self.assertEqual(interface.text(QAccessible.Text.Name), "Password")
-        if self.application.clipboard().supportsSelection():
-            self.assertTrue(interface.state().passwordEdit)
-        else:
-            self.assertFalse(interface.state().passwordEdit)
+        self.assertTrue(interface.state().passwordEdit)
+        self.assertNotIn(SAMPLE, interface.text(QAccessible.Text.Value))
+        self.assertNotIn(SAMPLE, interface.textInterface().text(0, len(SAMPLE)))
         QTest.keyClick(self.app.focusWidget(), Qt.Key.Key_Escape)
         self.assertEqual(self.app.input_area.echoMode(), QLineEdit.EchoMode.Password)
         self.assertTrue(interface.state().passwordEdit)
         self.assertNotIn(SAMPLE, interface.text(QAccessible.Text.Value))
         self.assertFalse(self.app.show_password.isChecked())
         self.assertEqual(self.app.input_area.text(), SAMPLE)
+
+    def test_eye_is_an_icon_only_keyboard_toggle_inside_the_password_row(self):
+        self.app.input_area.setText(SAMPLE)
+        eye = self.app.show_password
+        interface = QAccessible.queryAccessibleInterface(eye)
+        self.assertIs(eye.parentWidget(), self.app.input_area.parentWidget())
+        self.assertEqual(eye.text(), "")
+        self.assertEqual(interface.text(QAccessible.Text.Name), "Show password")
+        self.assertTrue(interface.state().checkable)
+        self.assertFalse(interface.state().checked)
+        self.assertEqual(eye.toolTip(), "Show password")
+        hidden_icon = eye.icon().cacheKey()
+
+        QTest.keyClick(self.app.input_area, Qt.Key.Key_Tab)
+        self.assertTrue(eye.hasFocus())
+        QTest.keyClick(eye, Qt.Key.Key_Space)
+        self.assertTrue(interface.state().checked)
+        self.assertTrue(self.app._preview.isVisible())
+        self.assertEqual(self.app._preview.text(), SAMPLE)
+        self.assertFalse(self.app.input_area.isVisible())
+        self.assertEqual(eye.toolTip(), "Hide password")
+        self.assertNotEqual(eye.icon().cacheKey(), hidden_icon)
+        QTest.keyClick(eye, Qt.Key.Key_Escape)
+        self.assertFalse(interface.state().checked)
+        self.assertEqual(self.app._preview.text(), "")
+        self.assertTrue(self.app.input_area.isVisible())
+        self.assertEqual(eye.icon().cacheKey(), hidden_icon)
 
     def test_suggest_replaces_the_old_text_and_masks_the_new_value(self):
         self.app.input_area.setText(SAMPLE)
