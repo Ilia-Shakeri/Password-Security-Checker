@@ -48,17 +48,22 @@ First pass scored **89/100 (8.9/10)**.
 - [Desktop layout]: Long advice could overflow the minimum window size. Part of the text was hidden.
 - [Launcher]: Missing setup could cause a traceback. The user got no setup steps.
 
-The meter now compares a normalized form and keeps the lower estimate, without changing the input. Checks run off the window thread and discard old results when the input changes. Copy guards against unsupported text before changing the clipboard. The window fits longer feedback, and both entry points give setup help.
+The meter compares the original and normalized forms and uses the lower estimate. Checks run off the window thread and discard old results when the input changes. Copy checks the original text before writing to the clipboard. The window fits longer feedback, and both entry points give setup help.
 
 The Windows suite passed 27 tests and reserved the system clipboard test for isolated runners. Local checks also covered 305 stress inputs, 1,000 suggestions, and closing the real Tk window while the slow sample was still running. OSV returned zero indexed advisories for the pinned meter version during the review.
-
-The review target is **97/100 (9.7/10)** when all five jobs pass on the final revision. The breakdown is 28/30 for password behavior and privacy, 24/25 for desktop behavior, 30/30 for verification, and 15/15 for docs and maintainability. Dictionary coverage and screen-reader behavior account for the remaining points.
 
 The first review run scored **94/100 (9.4/10)** with four jobs passing and the Python 3.11 X11 job failing. The Linux step now puts test failure details in the check results and still exits with an error. [First review run](https://github.com/Ilia-Shakeri/Password-Security-Checker/actions/runs/47632300436)
 
 - [X11 clipboard]: Tk handled a synthetic NUL value differently on Python 3.11. Invalid text could reach the widget before the check.
 
 Clipboard paste now checks text before it touches the field or replaces selected text. The test covers NUL and line breaks at that boundary. The Copy guard still checks the field before writing to the clipboard. The Windows suite passed 28 tests and reserved the cross-process clipboard test for isolated runners. [Run with the failure detail](https://github.com/Ilia-Shakeri/Password-Security-Checker/actions/runs/47632656127/job/146028514517)
+
+All five hosted jobs passed all 29 tests at `a2fa307`, including the new paste test and cross-process clipboard test. [Passing review run](https://github.com/Ilia-Shakeri/Password-Security-Checker/actions/runs/47632857087)
+
+The final review scored **97/100 (9.7/10)**. The breakdown is 28/30 for password behavior and privacy, 24/25 for desktop behavior, 30/30 for verification, and 15/15 for docs and maintainability.
+
+- [Password meter]: The dictionary focuses on English. Weak words from other languages can get a high score.
+- [Desktop]: Screen-reader behavior still needs a live check. Spoken feedback is unverified.
 
 ## Review rubric
 
