@@ -80,6 +80,8 @@ The original `"Password Security Checker.py"` launcher also works with the virtu
 
 With the virtual environment active, run `python -m unittest discover -s tests -v`. The hosted suite runs on Windows, macOS, and Linux. For headless Linux with X11, prefix the command with `xvfb-run -a`. Set `CHECKER_TEST_SYSTEM_CLIPBOARD=1` only in a test session where replacing the clipboard with sample text is safe.
 
+GitHub Actions also builds and opens the unsigned Windows package. For release tags, it checks and opens the exact EXE committed with its checksum.
+
 The [Orca smoke test](tests/accessibility/orca_smoke.py) runs in a private X11 session. It needs Orca, Speech Dispatcher with its dummy module, D-Bus, AT-SPI, Xvfb, Openbox, xdotool, and xclip. Run it with `.venv/bin/python tests/accessibility/orca_smoke.py`.
 
 ## Repository layout

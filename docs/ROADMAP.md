@@ -165,6 +165,10 @@ Paste checks the field's UTF-16 limit before changing the text. The review found
 
 The build pins CPython 3.14.10 and checks the DLL inside the EXE against the official build runtime. The offline EXE no longer bundles the OpenSSL DLLs and optional Python bindings. The guard rejected both the old interpreter and the v1.0.0 binary. The new unsigned candidate passed the runtime and SHA-256 checks, launched on Windows 11, and passed the desktop smoke test. [Windows build guide](../packaging/README.md)
 
+### Step 15. Windows package gate
+
+GitHub Actions now builds the unsigned x64 EXE from the pinned runtime and opens it with Windows UI Automation. On a release tag, the same job also checks the exact tracked EXE and SHA-256 pair. The updated smoke test passed locally, including the Persian keyboard rating and advice, and the workflow passed actionlint.
+
 ## Review rubric
 
 | Area | Points | Evidence |

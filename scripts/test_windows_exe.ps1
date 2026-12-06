@@ -90,20 +90,24 @@ try {
     $toggle = $show.GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern)
     $toggle.Toggle()
     $input = Find-Control $window 'Password' $edit
-    $sample = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('2q/YsNix2YjYp9qY2Yfbsduy27Mh'))
+    # Standard Persian top-row keys followed by local digits and a symbol.
+    $sample = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('2LbYtdir2YLZgdi62LnZh9iu2K3YrNqG27Hbstuz27Qh'))
     $input.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).SetValue($sample)
     $toggle.Toggle()
     $check.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
 
     $deadline = [DateTime]::UtcNow.AddSeconds(10)
-    $result = $null
-    while (-not $result -and [DateTime]::UtcNow -lt $deadline) {
-        $result = Find-Control $window 'Fair'
-        if (-not $result) { Start-Sleep -Milliseconds 100 }
+    do {
+        $rating = Find-Control $window 'Fair'
+        $advice = Find-Control $window 'Avoid simple Persian keyboard patterns.'
+        if ($rating -and $advice) { break }
+        Start-Sleep -Milliseconds 100
+    } while ([DateTime]::UtcNow -lt $deadline)
+    if (-not $rating -or -not $advice) {
+        throw 'The packaged app did not give the expected Persian keyboard pattern rating and advice.'
     }
-    if (-not $result) { throw 'The packaged app did not give the Persian sample its expected Fair rating.' }
     if (-not (Find-Control $window 'Password' $edit).Current.IsPassword) { throw 'The password field did not remask.' }
-    Write-Output 'PASS EXE launch, icon, Authenticode, checksum, protected field, and Persian strength result.'
+    Write-Output 'PASS EXE launch, icon, Authenticode, checksum, protected field, and Persian keyboard pattern.'
 } finally {
     if ($windowProcess -and -not $windowProcess.HasExited) {
         $null = $windowProcess.CloseMainWindow()
