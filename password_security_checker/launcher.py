@@ -5,12 +5,10 @@ def main():
     try:
         from .app import main as run_desktop
     except ModuleNotFoundError as exc:
-        if exc.name == "zxcvbn":
+        if exc.name in {"zxcvbn", "PySide6", "shiboken6"}:
             raise SystemExit(
                 "Run the install command with your project Python.\n"
                 "python -m pip install --require-hashes -r requirements.txt"
             ) from None
-        if exc.name in {"tkinter", "_tkinter"}:
-            raise SystemExit("Tkinter is missing. Install it for your Python interpreter and try python -m tkinter.") from None
         raise
-    run_desktop()
+    return run_desktop()

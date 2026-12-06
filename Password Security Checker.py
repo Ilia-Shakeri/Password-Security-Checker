@@ -3,4 +3,4 @@
 from password_security_checker.launcher import main
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

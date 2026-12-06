@@ -80,6 +80,12 @@ The meter adds 583 curated words, names, and phrases across 13 languages in addi
 
 The Windows suite passed 31 tests. The cross-process clipboard test remains reserved for isolated runners. New tests cover all 13 added languages, common word chains, and stronger Persian and mixed-script phrases.
 
+### Step 6. Screen reader
+
+Qt 6.12.1 supplies the named, protected password field and standard keyboard controls. The app sends assistive-technology announcements for validation, estimates, and action feedback. Both launchers use the same desktop across Linux, Windows, and macOS.
+
+The [Orca speech test](../tests/accessibility/orca_smoke.py) passed 13 checks in an isolated Ubuntu 24.04 X11 session. It drove the app by keyboard, read Orca's actual speech output, and verified clipboard copy from another process. Neither masked sample appeared in that speech. All 32 desktop and core tests passed in a separate X11 session. The Windows suite passed 31 locally and reserved the cross-process clipboard case for isolated runners.
+
 ## Review rubric
 
 | Area | Points | Evidence |
