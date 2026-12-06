@@ -36,6 +36,24 @@ All 19 tests passed on Windows and Tk 8.6.15. The desktop tests opened real Tk w
 
 A fresh Windows source copy and virtual environment passed the documented install, `pip check`, and 19 tests. The system clipboard test was reserved for the isolated runners. Local compilation also passed. The GitHub Actions matrix covers Python 3.11 through 3.14 on Linux, Windows, and macOS. It requires Tk, runs the native clipboard test, and compiles both launchers. Each action is pinned to its release commit.
 
+All five jobs passed at `d3eab1f`. [Hosted checks](https://github.com/Ilia-Shakeri/Password-Security-Checker/actions/runs/47631748467)
+
+## Step 4. Review and fix
+
+First pass scored **89/100 (8.9/10)**.
+
+- [Password check]: Invisible marks and look-alike forms inflated some scores. Weak text could look strong.
+- [Password check]: One stress sample took 2.4 seconds on the main thread. The form could freeze.
+- [Clipboard]: Control characters could reach the clipboard. Other apps could read a changed value.
+- [Desktop layout]: Long advice could overflow the minimum window size. Part of the text was hidden.
+- [Launcher]: Missing setup could cause a traceback. The user got no setup steps.
+
+The meter now compares a normalized form and keeps the lower estimate, without changing the input. Checks run off the window thread and discard old results when the input changes. Copy guards against unsupported text before changing the clipboard. The window fits longer feedback, and both entry points give setup help.
+
+The Windows suite passed 27 tests and reserved the system clipboard test for isolated runners. Local checks also covered 305 stress inputs, 1,000 suggestions, and closing the real Tk window while the slow sample was still running. OSV returned zero indexed advisories for the pinned meter version during the review.
+
+The review target is **97/100 (9.7/10)** when all five jobs pass on the final revision. The breakdown is 28/30 for password behavior and privacy, 24/25 for desktop behavior, 30/30 for verification, and 15/15 for docs and maintainability. Dictionary coverage and screen-reader behavior account for the remaining points.
+
 ## Review rubric
 
 | Area | Points | Evidence |

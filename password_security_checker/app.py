@@ -1,11 +1,28 @@
 """Tkinter controls for the password checker."""
 
 import tkinter as tk
+from queue import Empty, SimpleQueue
+from threading import Thread
 from tkinter import ttk
 
-from .core import assess_password, generate_password
+from .core import (
+    SINGLE_LINE_MESSAGE,
+    Assessment,
+    assess_password,
+    generate_password,
+    has_unsupported_characters,
+)
 
 MASK = "*"
+CHECK_ERROR = Assessment(None, "Could not check this text. Try Check again.")
+
+
+def _assess_in_background(password: str, results: SimpleQueue[Assessment]):
+    try:
+        assessment = assess_password(password)
+    except Exception:
+        assessment = CHECK_ERROR
+    results.put(assessment)
 
 
 class PasswordSecurityChecker:
@@ -19,8 +36,11 @@ class PasswordSecurityChecker:
         self.result = tk.StringVar(master=window)
         self.advice = tk.StringVar(master=window)
         self.status = tk.StringVar(master=window)
+        self._check_stale = False
+        self._check_timer = None
 
         form = ttk.Frame(window, padding="14p")
+        self.form = form
         form.grid(sticky="nsew")
         form.columnconfigure(0, weight=1)
 
@@ -45,9 +65,10 @@ class PasswordSecurityChecker:
         feedback.columnconfigure(0, weight=1)
         ttk.Label(feedback, textvariable=self.result, font="TkHeadingFont").grid(sticky="w")
         ttk.Label(feedback, textvariable=self.advice, wraplength="230p").grid(sticky="ew")
-        ttk.Label(form, textvariable=self.status, wraplength="248p").grid(
-            row=4, column=0, columnspan=2, sticky="ew", pady=("6p", 0),
-        )
+        status_label = ttk.Label(form, textvariable=self.status, wraplength="248p")
+        status_label.grid(row=4, column=0, columnspan=2, sticky="ew", pady=("6p", 0))
+        feedback.bind("<Configure>", self.fit_content)
+        status_label.bind("<Configure>", self.fit_content)
 
         self.password.trace_add("write", self.on_password_change)
         self.on_password_change()
@@ -57,11 +78,19 @@ class PasswordSecurityChecker:
         self.input_area.bind("<<Cut>>", self.use_copy_button)
         self.window.bind("<Alt-p>", self.focus_password)
         self.window.bind("<Escape>", self.hide_password)
+        self.window.bind("<Destroy>", self._cancel_check_timer)
         self.input_area.focus_set()
         self.window.update_idletasks()
-        self.window.minsize(self.window.winfo_reqwidth(), self.window.winfo_reqheight())
+        self.update_minimum_size()
+
+    def fit_content(self, _event):
+        self.window.after_idle(self.update_minimum_size)
+
+    def update_minimum_size(self):
+        self.window.minsize(self.form.winfo_reqwidth(), self.form.winfo_reqheight())
 
     def on_password_change(self, *_trace_args):
+        self._check_stale = True
         has_password = bool(self.password.get())
         for button in (self.copy_button, self.clear_button):
             button.state(("!disabled",) if has_password else ("disabled",))
@@ -91,10 +120,42 @@ class PasswordSecurityChecker:
         return "break"
 
     def check_password(self):
-        assessment = assess_password(self.password.get())
+        if self.check_button.instate(("disabled",)):
+            return
+        self._check_stale = False
+        self._set_check_buttons_enabled(False)
+        self.result.set("")
+        self.advice.set("Checking…")
+        self.status.set("")
+
+        results = SimpleQueue()
+        worker = Thread(target=_assess_in_background, args=(self.password.get(), results), daemon=True)
+        try:
+            worker.start()
+        except RuntimeError:
+            results.put(CHECK_ERROR)
+        self._receive_assessment(results)
+
+    def _set_check_buttons_enabled(self, enabled):
+        for button in (self.check_button, self.suggest_button):
+            button.state(("!disabled",) if enabled else ("disabled",))
+
+    def _receive_assessment(self, results):
+        self._check_timer = None
+        try:
+            assessment = results.get_nowait()
+        except Empty:
+            self._check_timer = self.window.after(20, self._receive_assessment, results)
+            return
+        self._set_check_buttons_enabled(True)
+        if self._check_stale:
+            return
         self.result.set(assessment.label)
         self.advice.set(assessment.advice)
-        self.status.set("")
+
+    def _cancel_check_timer(self, event):
+        if event.widget is self.window and self._check_timer is not None:
+            self.window.after_cancel(self._check_timer)
 
     def suggest_password(self):
         suggestion = generate_password()
@@ -113,6 +174,9 @@ class PasswordSecurityChecker:
         password = self.password.get()
         if not password:
             return
+        if has_unsupported_characters(password):
+            self.status.set(SINGLE_LINE_MESSAGE)
+            return
         try:
             self.window.clipboard_clear()
             self.window.clipboard_append(password)
@@ -127,6 +191,9 @@ class PasswordSecurityChecker:
 
 
 def main():
-    window = tk.Tk()
+    try:
+        window = tk.Tk()
+    except tk.TclError:
+        raise SystemExit("Could not open Tk. Start from a desktop session and try python -m tkinter to test Tk.") from None
     PasswordSecurityChecker(window)
     window.mainloop()

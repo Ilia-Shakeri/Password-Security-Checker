@@ -45,12 +45,31 @@ class PasswordAssessmentTests(unittest.TestCase):
 
     def test_limit_and_control_characters(self):
         self.assertIn(assess_password("é" * MAX_CHECK_LENGTH).score, range(5))
-        for password in ("abc\ndef", "abc\x00def", "abc\tdef", "abc\ud800def"):
+        for password in ("abc\ndef", "abc\x00def", "abc\tdef", "abc\ud800def", "abc\u2028def"):
             with self.subTest(password=password):
                 self.assertIsNone(assess_password(password).score)
 
     def test_short_input_gets_length_advice(self):
         self.assertIn("15 characters", assess_password("short").advice)
+
+    def test_invisible_marks_and_look_alikes_do_not_hide_common_passwords(self):
+        for password in (
+            "\u200b".join("password123!"),
+            "\ufe0f".join("password123!"),
+            "\u034f".join("password123!"),
+            "Ｐａｓｓｗｏｒｄ１２３！",
+        ):
+            with self.subTest(password=password):
+                self.assertLessEqual(assess_password(password).score, 1)
+
+    def test_all_invisible_or_expanded_input_gets_actionable_feedback(self):
+        self.assertEqual(assess_password("\u200b\u034f\ufe0f" * 6).score, 0)
+        with patch("password_security_checker.core.zxcvbn") as estimator:
+            # Each ligature expands to three letters during the comparison.
+            assessment = assess_password("\ufb03" * 40)
+        estimator.assert_not_called()
+        self.assertIsNone(assessment.score)
+        self.assertIn("expands", assessment.advice)
 
 
 class PasswordGenerationTests(unittest.TestCase):

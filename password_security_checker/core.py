@@ -19,6 +19,7 @@ CHARACTER_GROUPS = (
 )
 ALPHABET = "".join(CHARACTER_GROUPS)
 STRENGTH_LABELS = ("Very weak", "Weak", "Fair", "Strong", "Very strong")
+SINGLE_LINE_MESSAGE = "Use a single line with no control characters."
 
 
 @dataclass(frozen=True)
@@ -32,22 +33,47 @@ class Assessment:
 
 
 def assess_password(password: str) -> Assessment:
-    """Estimate the strength of the exact text and return only display data."""
+    """Estimate strength without returning the supplied text."""
     if not password:
         return Assessment(None, "Enter or suggest a password to check.")
     if len(password) > MAX_CHECK_LENGTH:
         return Assessment(None, f"The meter checks up to {MAX_CHECK_LENGTH} characters.")
-    if any(unicodedata.category(character) in {"Cc", "Cs"} for character in password):
-        return Assessment(None, "Use a single line with no control characters.")
+    if has_unsupported_characters(password):
+        return Assessment(None, SINGLE_LINE_MESSAGE)
+
+    comparison = _comparison_text(password)
+    if not comparison:
+        return Assessment(0, "Use visible characters in your password.")
+    if len(comparison) > MAX_CHECK_LENGTH:
+        return Assessment(None, "This text expands past the meter's limit when checking for look-alike forms.")
 
     result = zxcvbn(password, max_length=MAX_CHECK_LENGTH)
+    if comparison != password:
+        comparison_result = zxcvbn(comparison, max_length=MAX_CHECK_LENGTH)
+        if comparison_result["score"] <= result["score"]:
+            result = comparison_result
+
     feedback = result["feedback"]
     advice = [feedback["warning"], *feedback["suggestions"]]
     score = result["score"]
-    if len(password) < MIN_RECOMMENDED_LENGTH:
+    if min(len(password), len(comparison)) < MIN_RECOMMENDED_LENGTH:
         score = min(score, MAX_SHORT_SCORE)
         advice.append(f"Aim for at least {MIN_RECOMMENDED_LENGTH} characters.")
     return Assessment(score, " ".join(filter(None, advice)))
+
+
+def has_unsupported_characters(text: str) -> bool:
+    return any(unicodedata.category(character) in {"Cc", "Cs", "Zl", "Zp"} for character in text)
+
+
+def _comparison_text(password: str) -> str:
+    """Fold compatibility forms and omit common invisible formatting marks for scoring."""
+    return "".join(
+        character for character in unicodedata.normalize("NFKC", password)
+        if unicodedata.category(character) != "Cf"
+        and character != "\u034f"
+        and "VARIATION SELECTOR" not in unicodedata.name(character, "")
+    )
 
 
 def generate_password() -> str:

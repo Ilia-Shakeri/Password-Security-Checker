@@ -6,12 +6,17 @@ import time
 import tkinter as tk
 import unittest
 from pathlib import Path
+from threading import Event
 from unittest.mock import patch
 
 from password_security_checker.app import MASK, PasswordSecurityChecker
+from password_security_checker.core import Assessment
+from password_security_checker.launcher import main
 
 SAMPLE = "password123!"
 SUGGESTION = "v@5f~y1Z!4eT$6dS;mP*"
+PROJECT = Path(__file__).resolve().parents[1]
+SCRIPT = PROJECT / "Password Security Checker.py"
 
 
 class DesktopTests(unittest.TestCase):
@@ -26,11 +31,20 @@ class DesktopTests(unittest.TestCase):
         self.app = PasswordSecurityChecker(self.window)
         self.window.update()
 
+    def wait_for_check(self):
+        deadline = time.monotonic() + 10
+        while self.app.check_button.instate(("disabled",)) and time.monotonic() < deadline:
+            self.window.update()
+            time.sleep(0.02)
+        self.assertFalse(self.app.check_button.instate(("disabled",)), "Password check timed out.")
+        self.window.update()
+
     def test_enter_checks_then_edit_clears_the_result(self):
         self.app.input_area.focus_force()
         self.window.update()
         self.app.input_area.insert(0, SAMPLE)
         self.app.input_area.event_generate("<Return>")
+        self.wait_for_check()
         self.assertEqual(self.app.result.get(), "Weak")
         self.app.input_area.insert(tk.END, "x")
         self.assertEqual(self.app.result.get(), "")
@@ -38,10 +52,12 @@ class DesktopTests(unittest.TestCase):
 
     def test_check_empty_and_over_limit_text(self):
         self.app.check_button.invoke()
+        self.wait_for_check()
         self.assertIn("Enter or suggest", self.app.advice.get())
         oversized = "x" * 73
         self.app.input_area.insert(0, oversized)
         self.app.check_button.invoke()
+        self.wait_for_check()
         self.assertEqual(self.app.password.get(), oversized)
         self.assertEqual(self.app.result.get(), "")
         self.assertIn("72", self.app.advice.get())
@@ -63,6 +79,7 @@ class DesktopTests(unittest.TestCase):
         self.app.toggle_button.invoke()
         with patch("password_security_checker.app.generate_password", return_value=SUGGESTION):
             self.app.suggest_button.invoke()
+            self.wait_for_check()
         self.assertEqual(self.app.password.get(), SUGGESTION)
         self.assertEqual(self.app.input_area.cget("show"), MASK)
         self.assertEqual(self.app.result.get(), "Very strong")
@@ -102,6 +119,16 @@ class DesktopTests(unittest.TestCase):
         self.app.password.set(SAMPLE)
         self.assertEqual(self.app.status.get(), "")
 
+    def test_copy_rejects_line_breaks_and_nul_without_touching_the_clipboard(self):
+        with patch.object(self.window, "clipboard_clear") as clipboard_clear:
+            for password in ("left\r\nright", "left\x00right", "left\u2028right"):
+                with self.subTest(password=password):
+                    self.app.password.set(password)
+                    self.app.copy_button.invoke()
+                    self.assertIn("single line", self.app.status.get())
+                    self.assertEqual(self.app.input_area.get(), password)
+            clipboard_clear.assert_not_called()
+
     def test_entry_copy_and_cut_redirect_to_button(self):
         self.app.password.set(SAMPLE)
         self.app.input_area.selection_range(0, tk.END)
@@ -136,6 +163,49 @@ class DesktopTests(unittest.TestCase):
         for current, following in zip(order, order[1:] + order[:1]):
             self.assertIs(current.tk_focusNext(), following)
 
+    def test_feedback_fits_after_a_user_resizes_the_window(self):
+        width, height = self.window.minsize()
+        self.window.geometry(f"{width}x{height}")
+        self.app.password.set(SAMPLE)
+        self.app.check_button.invoke()
+        self.wait_for_check()
+        self.assertGreaterEqual(self.window.winfo_height(), self.app.form.winfo_reqheight())
+
+    def test_slow_check_keeps_edits_active_and_discards_a_stale_result(self):
+        started = Event()
+        release = Event()
+
+        def slow_check(_password):
+            started.set()
+            release.wait(10)
+            return Assessment(1, "Old result")
+
+        self.app.password.set(SAMPLE)
+        with patch("password_security_checker.app.assess_password", side_effect=slow_check) as estimator:
+            self.app.check_button.invoke()
+            try:
+                self.assertTrue(started.wait(2))
+                self.assertTrue(self.app.check_button.instate(("disabled",)))
+                self.app.input_area.insert(tk.END, "x")
+                self.app.check_password()
+            finally:
+                release.set()
+            self.wait_for_check()
+            estimator.assert_called_once_with(SAMPLE)
+        self.assertEqual(self.app.result.get(), "")
+        self.assertEqual(self.app.advice.get(), "Ready to check.")
+
+    def test_worker_error_leaves_the_check_button_usable(self):
+        self.app.password.set(SAMPLE)
+        with patch("password_security_checker.app.assess_password", side_effect=ValueError(SAMPLE)):
+            self.app.check_button.invoke()
+            self.wait_for_check()
+        self.assertIn("Try Check again", self.app.advice.get())
+        self.assertNotIn(SAMPLE, self.app.advice.get())
+        self.app.check_button.invoke()
+        self.wait_for_check()
+        self.assertEqual(self.app.result.get(), "Weak")
+
     @unittest.skipUnless(os.environ.get("CHECKER_TEST_SYSTEM_CLIPBOARD") == "1", "Needs an isolated clipboard.")
     def test_copy_reaches_another_process_and_paste_reads_it_back(self):
         text = " café شکوفه 🌷 "
@@ -166,8 +236,6 @@ class DesktopTests(unittest.TestCase):
         self.app.input_area.event_generate("<<Paste>>")
         self.assertEqual(self.app.password.get(), text)
 
-
-class LauncherTests(unittest.TestCase):
     def test_both_entry_points_start_real_tk_windows(self):
         def inspect_window(window):
             try:
@@ -177,15 +245,22 @@ class LauncherTests(unittest.TestCase):
                 window.destroy()
 
         with patch.object(tk.Tk, "mainloop", inspect_window):
-            for entry in ("module", "original script"):
-                with self.subTest(entry=entry):
-                    try:
-                        if entry == "module":
-                            runpy.run_module("password_security_checker", run_name="__main__", alter_sys=True)
-                        else:
-                            script = Path(__file__).resolve().parents[1] / "Password Security Checker.py"
-                            runpy.run_path(str(script), run_name="__main__")
-                    except tk.TclError as exc:
-                        if "display" in str(exc) and os.environ.get("CHECKER_REQUIRE_TK") != "1":
-                            self.skipTest("A display is needed for Tk tests.")
-                        raise
+            runpy.run_module("password_security_checker", run_name="__main__", alter_sys=True)
+            runpy.run_path(str(SCRIPT), run_name="__main__")
+
+
+class LauncherTests(unittest.TestCase):
+    def test_missing_dependency_reports_install_command_in_both_launchers(self):
+        for entry in (("-m", "password_security_checker"), (str(SCRIPT),)):
+            with self.subTest(entry=entry):
+                process = subprocess.run(
+                    [sys.executable, "-S", *entry], cwd=PROJECT, capture_output=True, text=True, timeout=10,
+                )
+                self.assertEqual(process.returncode, 1)
+                self.assertIn("pip install --require-hashes -r requirements.txt", process.stderr)
+                self.assertNotIn("Traceback", process.stderr)
+
+    def test_unavailable_display_reports_how_to_check_tk(self):
+        with patch.object(tk, "Tk", side_effect=tk.TclError("no display")):
+            with self.assertRaisesRegex(SystemExit, "python -m tkinter"):
+                main()
