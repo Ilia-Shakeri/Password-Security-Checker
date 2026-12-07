@@ -39,7 +39,7 @@ Strength is an estimate based on known patterns. Passwords are processed in memo
 | Move through the controls | **Tab** and **Shift+Tab**. **Alt+P** focuses the field |
 | Copy or clear the value | **Copy** or **Clear** |
 
-The eye is named **Show password** for screen readers. It opens a read-only preview while the edit field stays protected. Press **Escape** or toggle the eye again to edit.
+The eye is named **Show password** for screen readers. It opens a read-only preview while the edit field stays protected. Scroll sideways to read a long password. Press **Escape** or toggle the eye again to edit.
 
 Use your platform’s usual Paste shortcut. Clipboard paste, Copy, and Check reject line breaks and control characters. If a paste would exceed the field limit, the app keeps the current text and warns you.
 

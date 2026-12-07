@@ -208,9 +208,6 @@ class PasswordSecurityChecker(QWidget):
         self._preview_area.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self._preview_area.setWidgetResizable(True)
         self._preview_area.setWidget(self._preview)
-        self._preview_area.setFixedHeight(
-            self.input_area.sizeHint().height() + self._preview_area.horizontalScrollBar().sizeHint().height()
-        )
         self._field_pages.addWidget(self._preview_area)
         row.addLayout(self._field_pages, stretch=1)
         self.show_password = QToolButton(objectName="passwordVisibility")
@@ -294,13 +291,19 @@ class PasswordSecurityChecker(QWidget):
         if not has_password:
             self.hide_password()
         elif self.show_password.isChecked():
-            self._preview.setText(self.input_area.text())
+            self._update_preview()
+
+    def _update_preview(self):
+        self._preview.setText(self.input_area.text())
+        line_height = self._preview.sizeHint().height()
+        scroll_height = self._preview_area.horizontalScrollBar().sizeHint().height()
+        self._preview_area.setFixedHeight(line_height + scroll_height)
 
     def toggle_password(self, show):
         self.show_password.setIcon(self._visibility_icons[show])
         self.show_password.setToolTip("Hide password" if show else "Show password")
         if show:
-            self._preview.setText(self.input_area.text())
+            self._update_preview()
             if self.input_area.hasFocus():
                 self.show_password.setFocus()
             self._field_pages.setCurrentWidget(self._preview_area)
@@ -308,6 +311,7 @@ class PasswordSecurityChecker(QWidget):
             restore_focus = self._preview_area.hasFocus() or self._preview_area.isAncestorOf(self.focusWidget())
             self._preview.clear()
             self._field_pages.setCurrentWidget(self.input_area)
+            self._preview_area.setFixedHeight(0)
             if restore_focus:
                 self.input_area.setFocus()
 

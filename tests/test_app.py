@@ -112,6 +112,16 @@ class DesktopTests(unittest.TestCase):
         self.assertTrue(self.app.input_area.isVisible())
         self.assertEqual(eye.icon().cacheKey(), hidden_icon)
 
+    def test_long_reveal_fits_above_the_horizontal_scrollbar(self):
+        self.app.resize(self.app.minimumSizeHint())
+        self.app.input_area.setText("gypjqW" * 12)
+        self.app.show_password.click()
+        QTest.qWait(20)
+
+        area = self.app._preview_area
+        self.assertGreater(area.horizontalScrollBar().maximum(), 0)
+        self.assertGreaterEqual(area.viewport().height(), self.app._preview.sizeHint().height())
+
     def test_suggest_replaces_the_old_text_and_masks_the_new_value(self):
         self.app.input_area.setText(SAMPLE)
         self.app.show_password.click()
