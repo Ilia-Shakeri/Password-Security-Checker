@@ -9,7 +9,7 @@ from zxcvbn import zxcvbn
 from zxcvbn.adjacency_graphs import ADJACENCY_GRAPHS
 from zxcvbn.matching import spatial_match
 
-from .common_words import DICTIONARY_NAME, is_simple_word_chain, register_common_words
+from .common_words import DICTIONARY_NAME, has_only_simple_additions, is_simple_word_chain, register_common_words
 
 MAX_CHECK_LENGTH = 72
 MIN_RECOMMENDED_LENGTH = 15
@@ -96,10 +96,8 @@ def _is_simple_persian_key_walk(text: str) -> bool:
 
     if not mapped_positions.issubset(covered):
         return False
-    extras = [character for index, character in enumerate(text) if index not in covered]
-    return len(extras) <= 6 and all(
-        character.isdecimal() or character.isspace() or character in string.punctuation for character in extras
-    )
+    extras = "".join(character for index, character in enumerate(text) if index not in covered)
+    return has_only_simple_additions(extras)
 
 
 def _comparison_text(password: str) -> str:

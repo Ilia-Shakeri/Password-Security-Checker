@@ -91,6 +91,27 @@ class PasswordAssessmentTests(unittest.TestCase):
                 self.assertLessEqual(result.score, 2)
                 self.assertIn("Persian keyboard", result.advice)
 
+    def test_dates_and_long_digit_runs_do_not_hide_simple_patterns(self):
+        row = "ضصثقفغعهخحجچ"
+        word_chain = "سلامدوستتدارمتهرانایران"
+        for password, advice in (
+            (row + "۱۴۰۵۰۱۰۱!", "Persian keyboard"),
+            ("١٤٠٥-٠١-٠١!" + row, "Persian keyboard"),
+            (row + "۱۲۳۴۵۶۷۸۹۰!", "Persian keyboard"),
+            (row + "۹۸۷۶۵۴۳۲!", "Persian keyboard"),
+            (word_chain + "۱۴۰۵۰۱۰۱!", "Common words"),
+            (word_chain + "۷۷۷۷۷۷۷۷!", "Common words"),
+        ):
+            with self.subTest(password=password):
+                result = assess_password(password)
+                self.assertLessEqual(result.score, 2)
+                self.assertIn(advice, result.advice)
+
+    def test_unrelated_digits_are_not_treated_as_a_date_or_run(self):
+        result = assess_password("ضصثقفغعهخحجچ" + "۰۹۳۶۸۴۲۵۱۷!")
+        self.assertGreaterEqual(result.score, 3)
+        self.assertNotIn("Persian keyboard", result.advice)
+
     def test_common_words_in_other_scripts_are_weak(self):
         for password in (
             "كَلِمَةالسر١٢٣", "پاکستان۱۲۳۴", "contraseña2026", "motdepasse123", "kennwort123",

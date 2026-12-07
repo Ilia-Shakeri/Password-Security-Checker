@@ -200,6 +200,19 @@ The unsigned v1.0.2 EXE ships the eye button and the protected edit with a separ
 
 Both versioned README links returned files that matched the tag. The downloaded EXE reported `NotSigned`, matched SHA-256 `5185899ae049d0ac95e1edaef5f97a7d9c5be3506b5423749ffc68d9795c6323`, and passed the Windows 11 launch, eye preview, protected field, and Persian keyboard pattern checks. [Published release](https://github.com/Ilia-Shakeri/Password-Security-Checker/releases/tag/v1.0.2)
 
+### Steps 19–22. v1.0.3 fixes and release
+
+| Step | Fix | Check before the push |
+| --- | --- | --- |
+| 19 | Keep dates and simple digit runs from hiding weak patterns. | Reproduce the high rating, then test dates, long runs, and unrelated digits. |
+| 20 | Keep the full reveal line visible when the scroll bar appears. | Check 72-character input in a narrow X11 window. |
+| 21 | Wait for a usable window in the Windows smoke test. | Reproduce the missing process ID and retry within the startup deadline. |
+| 22 | Publish the unsigned Windows release. | Test the exact tagged pair, then download and run the public EXE. |
+
+#### Step 19. Dates and simple digit runs
+
+Dates, repeated digits, and ascending or descending digit runs now count as simple additions to a Persian keyboard walk or a chain of common words. The new cases failed before the fix. Unrelated digits and uncommon phrases still go through the normal estimator. All 41 tests passed in private X11. Windows passed 38 and skipped three display or clipboard cases.
+
 ## Review rubric
 
 | Area | Points | Evidence |

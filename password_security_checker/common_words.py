@@ -2,8 +2,9 @@
 
 import string
 import unicodedata
+from itertools import pairwise
 
-from zxcvbn.matching import add_frequency_lists
+from zxcvbn.matching import add_frequency_lists, date_match
 
 
 # This order is a rough ranking for matching, not corpus frequency data.
@@ -93,14 +94,29 @@ def _letters(text):
     return "".join(character for character in text.lower() if unicodedata.category(character)[0] in "LM")
 
 
+def has_only_simple_additions(text: str) -> bool:
+    """Recognize short extras, full dates, and predictable runs of normalized digits."""
+    if any(not (character.isdecimal() or character.isspace() or character in string.punctuation)
+           for character in text):
+        return False
+    if len(text) <= 6:
+        return True
+
+    digits = "".join(character for character in text if character.isdecimal())
+    if len(digits) < 7 or len(text) - len(digits) > 6:
+        return False
+    if len(digits) <= 8 and any(match["token"] == digits for match in date_match(digits)):
+        return True
+
+    steps = {(int(right) - int(left)) % 10 for left, right in pairwise(digits)}
+    return steps in ({0}, {1}, {9})
+
+
 def is_simple_word_chain(text, words):
     """Recognize a whole string made of familiar words and a few simple additions."""
     letters = _letters(text)
-    additions = [character for character in text if unicodedata.category(character)[0] not in "LM"]
-    if not letters or len(additions) > 6:
-        return False
-    if any(not (character.isdecimal() or character.isspace() or character in string.punctuation)
-           for character in additions):
+    additions = "".join(character for character in text if unicodedata.category(character)[0] not in "LM")
+    if not letters or not has_only_simple_additions(additions):
         return False
 
     reachable = {0}
