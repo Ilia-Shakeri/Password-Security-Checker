@@ -97,9 +97,11 @@ class PasswordAssessmentTests(unittest.TestCase):
         for password, advice in (
             (row + "۱۴۰۵۰۱۰۱!", "Persian keyboard"),
             ("١٤٠٥-٠١-٠١!" + row, "Persian keyboard"),
+            (row + "۱۴۰۵/۱/۱!", "Persian keyboard"),
             (row + "۱۲۳۴۵۶۷۸۹۰!", "Persian keyboard"),
             (row + "۹۸۷۶۵۴۳۲!", "Persian keyboard"),
             (word_chain + "۱۴۰۵۰۱۰۱!", "Common words"),
+            ("۱/۱/۲۶!" + word_chain, "Common words"),
             (word_chain + "۷۷۷۷۷۷۷۷!", "Common words"),
         ):
             with self.subTest(password=password):

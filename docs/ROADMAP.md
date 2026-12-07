@@ -213,6 +213,8 @@ Both versioned README links returned files that matched the tag. The downloaded 
 
 Dates, repeated digits, and ascending or descending digit runs now count as simple additions to a Persian keyboard walk or a chain of common words. The new cases failed before the fix. Unrelated digits and uncommon phrases still go through the normal estimator. All 41 tests passed in private X11. Windows passed 38 and skipped three display or clipboard cases.
 
+A release review found dates with one-digit months or days could still receive a high rating. The follow-up covers those forms with compact dates and simple digit runs. Both new cases failed before the fix. The retest passed all 42 X11 tests and 39 local Windows tests, with three platform or clipboard skips.
+
 #### Step 20. Long reveal preview
 
 The reveal preview leaves space for the full text line and the horizontal scroll bar. In the 72-character X11 test, the old preview left 22 pixels for a line that needed 34. The fixed preview fits the full line. All 42 tests and 13 real Orca checks passed in private X11. Windows passed 39 tests and skipped three display or clipboard cases.

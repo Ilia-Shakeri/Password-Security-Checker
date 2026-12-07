@@ -103,10 +103,12 @@ def has_only_simple_additions(text: str) -> bool:
         return True
 
     digits = "".join(character for character in text if character.isdecimal())
-    if len(digits) < 7 or len(text) - len(digits) > 6:
+    if len(text) - len(digits) > 6:
         return False
-    if len(digits) <= 8 and any(match["token"] == digits for match in date_match(digits)):
+    if 4 <= len(digits) <= 8 and any(match["token"] == digits for match in date_match(digits)):
         return True
+    if len(digits) < 7:
+        return False
 
     steps = {(int(right) - int(left)) % 10 for left, right in pairwise(digits)}
     return steps in ({0}, {1}, {9})
