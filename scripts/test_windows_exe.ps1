@@ -62,22 +62,28 @@ try {
     $env:Path = $testOriginalPath
 }
 $windowProcess = $null
+$window = $null
 $ownedChildren = [Collections.Generic.HashSet[int]]::new()
 try {
     $deadline = [DateTime]::UtcNow.AddSeconds(40)
-    $windowHandle = [IntPtr]::Zero
-    while ($windowHandle -eq [IntPtr]::Zero -and [DateTime]::UtcNow -lt $deadline) {
+    while (-not $window -and [DateTime]::UtcNow -lt $deadline) {
         $children = Get-CimInstance -ClassName Win32_Process -Filter "ParentProcessId = $($launcher.Id)"
         foreach ($child in $children) { [void]$ownedChildren.Add($child.ProcessId) }
         $processIds = [int[]](@($launcher.Id) + @($children | ForEach-Object ProcessId))
         $windowHandle = [CheckerTestWindow]::Find($processIds, 'Password Security Checker')
-        if ($windowHandle -eq [IntPtr]::Zero) {
+        if ($windowHandle -ne [IntPtr]::Zero) {
+            try {
+                $window = [Windows.Automation.AutomationElement]::FromHandle($windowHandle)
+            } catch [Windows.Automation.ElementNotAvailableException] {
+                # Qt can publish the window title before its accessibility provider is ready.
+            }
+        }
+        if (-not $window) {
             if ($launcher.HasExited) { throw "The EXE exited before opening its window with code $($launcher.ExitCode)." }
             Start-Sleep -Milliseconds 200
         }
     }
-    if ($windowHandle -eq [IntPtr]::Zero) { throw 'The standalone EXE did not open its window.' }
-    $window = [Windows.Automation.AutomationElement]::FromHandle($windowHandle)
+    if (-not $window) { throw 'The standalone EXE did not open an accessible window.' }
     $windowProcess = Get-Process -Id $window.Current.ProcessId
     $edit = [Windows.Automation.ControlType]::Edit
     $input = Find-Control $window 'Password' $edit
@@ -110,7 +116,7 @@ try {
         throw 'The packaged app did not give the expected Persian keyboard pattern rating and advice.'
     }
     if (-not (Find-Control $window 'Password' $edit).Current.IsPassword) { throw 'The password field did not remask.' }
-    Write-Output 'PASS EXE launch, icon, Authenticode, checksum, protected field, and Persian keyboard pattern.'
+    Write-Output 'PASS EXE launch, icon, Authenticode, checksum, protected field, eye preview, and Persian keyboard pattern.'
 } finally {
     if ($windowProcess -and -not $windowProcess.HasExited) {
         $null = $windowProcess.CloseMainWindow()
