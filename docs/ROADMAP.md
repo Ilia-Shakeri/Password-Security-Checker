@@ -223,6 +223,19 @@ The reveal preview leaves space for the full text line and the horizontal scroll
 
 The smoke test waits for a window owned by the app and for the password, eye, and Check controls to be ready. A synthetic empty process ID reproduced the old failure. The new test continued past an empty ID and an unrelated ID, then passed on the fresh unsigned EXE. Two ordinary launches also passed, including the protected preview and the Fair rating for the Persian row plus a date.
 
+#### Step 22. v1.0.3 release and review
+
+All six GitHub jobs passed on the v1.0.3 tag, including the check of the exact EXE and checksum. Both public README links returned the tagged files. The download reported `NotSigned`, matched SHA-256 `9eaaa4145273f629988363e6183ca0c167adfb2353b6769c0f78fc612bd8828c`, and passed the Windows launch, protected preview, and both Persian date checks. All 42 tests and 13 real Orca checks also passed in private X11. [Tagged checks](https://github.com/Ilia-Shakeri/Password-Security-Checker/actions/runs/47769075459) · [Published release](https://github.com/Ilia-Shakeri/Password-Security-Checker/releases/tag/v1.0.3)
+
+Final review scored **98/100 (9.8/10)**. The meter's coverage is limited to known patterns. Real speech checks run outside the regular CI matrix.
+
+| Area | Score |
+| --- | --- |
+| Password behavior and privacy | 29/30 |
+| Desktop behavior | 25/25 |
+| Regression tests and CI | 29/30 |
+| Docs and maintainability | 15/15 |
+
 ## Review rubric
 
 | Area | Points | Evidence |
