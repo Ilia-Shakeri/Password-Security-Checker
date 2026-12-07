@@ -63,6 +63,7 @@ try {
 }
 $windowProcess = $null
 $window = $null
+$edit = [Windows.Automation.ControlType]::Edit
 $ownedChildren = [Collections.Generic.HashSet[int]]::new()
 try {
     $deadline = [DateTime]::UtcNow.AddSeconds(40)
@@ -73,9 +74,19 @@ try {
         $windowHandle = [CheckerTestWindow]::Find($processIds, 'Password Security Checker')
         if ($windowHandle -ne [IntPtr]::Zero) {
             try {
-                $window = [Windows.Automation.AutomationElement]::FromHandle($windowHandle)
+                $candidate = [Windows.Automation.AutomationElement]::FromHandle($windowHandle)
+                $ownerId = $candidate.Current.ProcessId
+                if ($ownerId -is [int] -and $ownerId -in $processIds) {
+                    $input = Find-Control $candidate 'Password' $edit
+                    $show = Find-Control $candidate 'Show password'
+                    $check = Find-Control $candidate 'Check'
+                    if ($input -and $show -and $check) {
+                        $windowProcess = Get-Process -Id $ownerId -ErrorAction SilentlyContinue
+                        if ($windowProcess) { $window = $candidate }
+                    }
+                }
             } catch [Windows.Automation.ElementNotAvailableException] {
-                # Qt can publish the window title before its accessibility provider is ready.
+                # The window can exist before its accessibility provider is ready.
             }
         }
         if (-not $window) {
@@ -83,19 +94,14 @@ try {
             Start-Sleep -Milliseconds 200
         }
     }
-    if (-not $window) { throw 'The standalone EXE did not open an accessible window.' }
-    $windowProcess = Get-Process -Id $window.Current.ProcessId
-    $edit = [Windows.Automation.ControlType]::Edit
-    $input = Find-Control $window 'Password' $edit
-    $show = Find-Control $window 'Show password'
-    $check = Find-Control $window 'Check'
-    if (-not $input -or -not $show -or -not $check -or -not $input.Current.IsPassword) {
-        throw 'The packaged UI did not expose the protected password field and controls.'
+    if (-not $window) { throw 'The standalone EXE did not open an accessible window with its password controls.' }
+    if (-not $input.Current.IsPassword) {
+        throw 'The packaged UI did not expose a protected password field.'
     }
 
     $toggle = $show.GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern)
-    # Standard Persian top-row keys followed by local digits and a symbol.
-    $sample = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('2LbYtdir2YLZgdi62LnZh9iu2K3YrNqG27Hbstuz27Qh'))
+    # Standard Persian top-row keys followed by a date in local digits.
+    $sample = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('2LbYtdir2YLZgdi62LnZh9iu2K3YrNqG27HbtNuw27XbsNux27DbsSE='))
     $input.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).SetValue($sample)
     $toggle.Toggle()
     $preview = Find-Control $window $sample ([Windows.Automation.ControlType]::Text)

@@ -12,7 +12,7 @@ $python = '.\build\release-venv\Scripts\python.exe'
 .\scripts\test_windows_exe.ps1 -Path build\windows\Password-Security-Checker.exe
 ```
 
-If you have multiple Python 3.14 installs, use the pinned interpreter's full path in the first command. The build checks the Python version, compares the DLL inside the EXE to the build runtime, checks for OpenSSL binaries, and requires Authenticode to report `NotSigned`. It writes the SHA-256 file only after those checks pass. The smoke test needs a Windows desktop session. It opens the EXE and checks its icon, protected field, and result for a synthetic Persian sample.
+If you have multiple Python 3.14 installs, use the pinned interpreter's full path in the first command. The build checks the Python version, compares the DLL inside the EXE to the build runtime, checks for OpenSSL binaries, and requires Authenticode to report `NotSigned`. It writes the SHA-256 file only after those checks pass. The smoke test needs a Windows desktop session. It waits for the app's own process and accessible controls, checks the eye preview, and tests the score for a Persian keyboard row with a date.
 
 The Windows package job repeats the build and smoke test on GitHub. On release tags it also fetches and tests the matching `release/` files. Wait for the tagged checks to pass before publishing those files as release assets.
 

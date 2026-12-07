@@ -217,6 +217,10 @@ Dates, repeated digits, and ascending or descending digit runs now count as simp
 
 The reveal preview leaves space for the full text line and the horizontal scroll bar. In the 72-character X11 test, the old preview left 22 pixels for a line that needed 34. The fixed preview fits the full line. All 42 tests and 13 real Orca checks passed in private X11. Windows passed 39 tests and skipped three display or clipboard cases.
 
+#### Step 21. Windows smoke test startup
+
+The smoke test waits for a window owned by the app and for the password, eye, and Check controls to be ready. A synthetic empty process ID reproduced the old failure. The new test continued past an empty ID and an unrelated ID, then passed on the fresh unsigned EXE. Two ordinary launches also passed, including the protected preview and the Fair rating for the Persian row plus a date.
+
 ## Review rubric
 
 | Area | Points | Evidence |
