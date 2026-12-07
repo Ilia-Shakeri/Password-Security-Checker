@@ -194,6 +194,12 @@ VoiceOver on macOS 15.8.2 spoke the secure field, the eye label and both states,
 
 The final review scored **98/100**. The meter's pattern coverage is limited and the live speech tests run outside the regular CI matrix.
 
+### Step 18. v1.0.2 Windows release
+
+The unsigned v1.0.2 EXE ships the eye button and the protected edit with a separate preview. The Windows smoke test waits for the accessibility provider before it drives the app. All six tagged jobs passed, including the check of the exact EXE and checksum from the tag. [Tagged checks](https://github.com/Ilia-Shakeri/Password-Security-Checker/actions/runs/47764326279)
+
+Both versioned README links returned files that matched the tag. The downloaded EXE reported `NotSigned`, matched SHA-256 `5185899ae049d0ac95e1edaef5f97a7d9c5be3506b5423749ffc68d9795c6323`, and passed the Windows 11 launch, eye preview, protected field, and Persian keyboard pattern checks. [Published release](https://github.com/Ilia-Shakeri/Password-Security-Checker/releases/tag/v1.0.2)
+
 ## Review rubric
 
 | Area | Points | Evidence |
